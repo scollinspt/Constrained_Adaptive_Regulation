@@ -71,5 +71,4 @@ limits that govern interpretation.
 ## License and reference material
 
 The repository license covers the original project material it contains. Material in
-the locally retained `papers/` directory is not part of that license grant and should
-not be committed or redistributed.
+the locally retained `papers/` directory is not part of that license and is not committed or redistributed.
