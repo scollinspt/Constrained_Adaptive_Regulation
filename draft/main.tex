@@ -96,8 +96,6 @@ where $W_t$ is a standard Wiener process representing intrinsic physiological no
     \draw[flow, teal!70!black] (system.200) -- node[below, font=\footnotesize] {Sensory Feedback $\dot{I}^X > 0$ (Flow 4)} (controller.340);
 
     % Environmental Exchanges
-Use code with caution.
-
 \draw[flow, red!70!black] ([yshift=0.9cm]system.north) -- node[right, font=\footnotesize] {Free Energy Input $\dot{S}_r^Y$ (Flow 1)} (system.north);
 \draw[flow, orange!80!black] (system.south) -- node[right, font=\footnotesize] {External Work / Dissipation (Flow 2)} ([yshift=-0.9cm]system.south);
 \draw[flow, purple!70!black] ([yshift=0.9cm]controller.north) -- node[left, font=\footnotesize] {Metabolic Cost $\dot{S}_r^X$} (controller.north);
@@ -113,13 +111,13 @@ d_t p(x,y) = \sum_{x',y'} J_{x,x'}^{y,y'} = \sum_{x'} J_{x,x'}^{y} + \sum_{y'} J
 \end{equation}
 where the bipartite condition enforces that $X$ and $Y$ influence each other's transition rates ($w_{x,x'}^y$ and $w_x^{y,y'}$) without jumping simultaneously. Under local detailed balance, total irreversible entropy production $\dot{S}_i = \dot{S}_i^X + \dot{S}_i^Y \ge 0$ decomposes into two subsystem second laws:
 \begin{align}
-\dot{S}_i^X &= d_t S^X + \dot{S}_r^X - \dot{I}^X \ge 0, \label{eq:second_law_X} \
-\dot{S}_i^Y &= d_t S^Y + \dot{S}r^Y - \dot{I}^Y \ge 0, \label{eq:second_law_Y}
+\dot{S}_i^X &= d_t S^X + \dot{S}_r^X - \dot{I}^X \ge 0, \label{eq:second_law_X} \\
+\dot{S}_i^Y &= d_t S^Y + \dot{S}_r^Y - \dot{I}^Y \ge 0. \label{eq:second_law_Y}
 \end{align}
-where $S^X$ and $S^Y$ are marginal Shannon entropies, $\dot{S}r^X$ and $\dot{S}r^Y$ are environmental reservoir entropy flows (metabolic dissipation), and $\dot{I}^X, \dot{I}^Y$ partition the time derivative of mutual information $d_t I(X;Y) = \dot{I}^X + \dot{I}^Y$:
+where $S^X$ and $S^Y$ are marginal Shannon entropies, $\dot{S}_r^X$ and $\dot{S}_r^Y$ are environmental reservoir entropy flows (metabolic dissipation), and $\dot{I}^X, \dot{I}^Y$ partition the time derivative of mutual information $d_t I(X;Y) = \dot{I}^X + \dot{I}^Y$:
 \begin{equation}
-\dot{I}^X = \sum{x \ge x';, y} J{x,x'}^y \ln \frac{p(y \mid x)}{p(y \mid x')}, \qquad
-\dot{I}^Y = \sum{x;, y \ge y'} J_x^{y,y'} \ln \frac{p(x \mid y)}{p(x \mid y')}.
+\dot{I}^X = \sum_{x \ge x',\, y} J_{x,x'}^y \ln \frac{p(y \mid x)}{p(y \mid x')}, \qquad
+\dot{I}^Y = \sum_{x,\, y \ge y'} J_x^{y,y'} \ln \frac{p(x \mid y)}{p(x \mid y')}.
 \label{eq:info_flows}
 \end{equation}
 \subsection{Formalizing Coordination Burden and Informational Efficiency}
@@ -128,9 +126,9 @@ In a non-equilibrium steady state ($d_t S^X = d_t S^Y = d_t I = 0$), information
 \dot{\mathcal{S}}_r^X \ge \dot{\mathcal{I}}, \qquad \varepsilon^X \equiv \frac{\dot{\mathcal{I}}}{\dot{\mathcal{S}}_r^X} \le 1.
 \label{eq:controller_efficiency}
 \end{equation}
-Decomposing steady-state currents into fundamental graph cycles $\mathcal{C}$ (global cycles coupling $X$ and $Y$) and $\mathcal{C}_X, \mathcal{C}Y$ (local subsystem cycles) yields \cite{horowitz2014thermodynamics}:
+Decomposing steady-state currents into fundamental graph cycles $\mathcal{C}$ (global cycles coupling $X$ and $Y$) and $\mathcal{C}_X, \mathcal{C}_Y$ (local subsystem cycles) yields \cite{horowitz2014thermodynamics}:
 \begin{equation}
-\dot{\mathcal{S}}i^X = \sum{\mathcal{C}} \mathcal{J}(\mathcal{C})\big[\mathcal{F}^X(\mathcal{C}) - \mathcal{F}^I(\mathcal{C})\big] + \sum{\mathcal{C}_X} \mathcal{J}(\mathcal{C}_X)\mathcal{F}^X(\mathcal{C}_X) \ge 0,
+\dot{\mathcal{S}}_i^X = \sum_{\mathcal{C}} \mathcal{J}(\mathcal{C})\big[\mathcal{F}^X(\mathcal{C}) - \mathcal{F}^I(\mathcal{C})\big] + \sum_{\mathcal{C}_X} \mathcal{J}(\mathcal{C}_X)\mathcal{F}^X(\mathcal{C}_X) \ge 0,
 \label{eq:cycle_decomp}
 \end{equation}
 where $\mathcal{F}^I(\mathcal{C})$ is the information affinity along global cycle $\mathcal{C}$.
@@ -157,11 +155,11 @@ For a system composed of $M$ interacting regulatory subunits, each possessing $N
 \begin{proposition}[Depletion of Ordering Capacity as $N_{\mathrm{eff}}$ Contraction]
 Karasek's ``ordering capacity'' corresponds formally to the effective number of accessible regulatory states $N_{\mathrm{eff}}(\mathcal{U}, c_t)$. Under chronic low decision latitude ($\mathcal{U}(e_t)$ restricted), accessible regulatory configurations are pruned ($N_{\mathrm{eff}} \ll NM$), lowering the saturation ceiling $\Delta S_b \equiv 2 N_{\mathrm{eff}}$. Simultaneously, high psychological or metabolic demand drives $\Delta S \gg \Delta S_b$. Consequently, the organism operates far below the TUR efficiency bound ($\mathcal{N} \ll \Delta S / 2$): high metabolic dissipation yields poor regulatory precision, and if slow adaptive reserve $c_t$ erodes until $\Delta S < \Delta S_c$, coherent autonomic oscillation collapses into rigid, low-dimensional dynamics.
 \end{proposition}
-To illustrate Proposition~2 numerically, Figure~\ref{fig:tur_precision} evaluates exact asymptotic current fluctuations via the Moore--Penrose pseudoinverse of the transition rate matrix $\mathbf{W}$ for the four-state bipartite sensing-and-correction cycle introduced in Section~\ref{sec:minimal_model}. Under high decision latitude ($\mathcal{U} = 1.0$), coherent regulatory precision $\mathcal{N}$ tracks close to the universal TUR bound ($\Delta S / 2$) before saturating near the full four-state ceiling ($N_{\mathrm{eff}} \approx 4$). Conversely, restricting decision latitude ($\mathcal{U} = 0.25$) creates a kinetic bottleneck in the Controller, collapsing $N_{\mathrm{eff}}$ and forcing the system to dissipate substantially more entropy per cycle ($\Delta S$) while achieving inferior regulatory precision.
+To illustrate Proposition~2 numerically, Figure~\ref{fig:tur_precision} evaluates asymptotic current fluctuations via the Moore--Penrose pseudoinverse of the transition rate matrix $\mathbf{W}$ for the four-state bipartite sensing-and-correction cycle introduced in Section~\ref{sec:minimal_model}. Restricting decision latitude ($\mathcal{U} = 0.25$) reduces the resulting precision curve relative to the high-latitude case ($\mathcal{U} = 1.0$) over the sampled demand range. These calculations are conditional on the chosen transition rates and cycle observable; the plotted finite-range maxima should not be interpreted as direct empirical estimates of an asymptotic $N_{\mathrm{eff}}$.
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.72\textwidth]{tur_precision_bound.pdf}
-\caption{Exact Thermodynamic Uncertainty Relation (TUR) precision curves ($\mathcal{N} = T^2 / D$ versus entropy production per cycle $\Delta S$) for the four-state bipartite Controller--Plant cycle across increasing environmental demand $d \in [0.3, 4.5]$. High decision latitude ($\mathcal{U} = 1.0$, green) approaches the universal bound $\mathcal{N} = \Delta S / 2$ (dashed) and saturates near the full four-state capacity, whereas restricted decision latitude ($\mathcal{U} = 0.25$, red) collapses $N_{\mathrm{eff}}$ and degrades regulatory efficiency.}
+\includegraphics[width=0.72\textwidth]{figures/tur_precision_bound.pdf}
+\caption{Thermodynamic Uncertainty Relation (TUR) precision curves ($\mathcal{N} = T^2 / D$ versus entropy production per cycle $\Delta S$) for the four-state bipartite Controller--Plant cycle across increasing environmental demand $d \in [0.3, 4.5]$. The universal bound $\mathcal{N} = \Delta S / 2$ is shown as a dashed line. Under the present parameterization, the restricted-latitude curve ($\mathcal{U} = 0.25$, red) lies below the high-latitude curve ($\mathcal{U} = 1.0$, green) over the sampled range.}
 \label{fig:tur_precision}
 \end{figure}
 % ==============================================================================
@@ -170,13 +168,13 @@ To illustrate Proposition~2 numerically, Figure~\ref{fig:tur_precision} evaluate
 \subsection{Coupled Autonomic Network Formulation}
 A persistent ambiguity in stress physiology is whether reduced physiological variability reflects maladaptive rigidity or efficient task stabilization \cite{mangalam2026constrained}. Adapting Branchi's \cite{branchi2026plasticity} coupled-network coordinates to autonomic regulation resolves this ambiguity. Let $\mathbf{z}(t) = [z_1(t), z_2(t)]^\top$ denote normalized deviations of parasympathetic/vagal ($z_1$) and sympathetic ($z_2$) regulatory tone around baseline:
 \begin{equation}
-\tau_i \frac{dz_i}{dt} = -D_i z_i + \sum_{j=1}^{2} W_{ij}(c_t, \mathcal{U}),\phi(z_j) + h_i(d_t) + \sigma_i \xi_i(t), \qquad i \in {1,2},
+\tau_i \frac{dz_i}{dt} = -D_i z_i + \sum_{j=1}^{2} W_{ij}(c_t, \mathcal{U})\phi(z_j) + h_i(d_t) + \sigma_i \xi_i(t), \qquad i \in \{1,2\},
 \label{eq:autonomic_network}
 \end{equation}
 where $\tau_i > 0$ is the intrinsic time constant of branch $i$ ($\tau_1 < \tau_2$), $D_i > 0$ is intrinsic homeostatic self-damping, $W_{ij}(c_t, \mathcal{U})$ is the cross-coupling matrix shaped by slow reserve $c_t$ and environmental action constraints $\mathcal{U}(e_t)$, $\phi(z_j) = \tanh(z_j)$ is a smooth physiological response function with $\phi'(0)=1$, $h_i(d_t)$ is contextual demand bias, and $\sigma_i \xi_i(t)$ is intrinsic stochastic noise. Linearizing Eq.~\eqref{eq:autonomic_network} around $\mathbf{z}^* = \mathbf{0}$ under zero contextual bias ($h_i = 0$) yields the Jacobian matrix:
 \begin{equation}
 \mathbf{J} = \begin{pmatrix}
-\dfrac{-D_1 + W_{11}}{\tau_1} & \dfrac{W_{12}}{\tau_1} \[8pt]
+\dfrac{-D_1 + W_{11}}{\tau_1} & \dfrac{W_{12}}{\tau_1} \\[8pt]
 \dfrac{W_{21}}{\tau_2} & \dfrac{-D_2 + W_{22}}{\tau_2}
 \end{pmatrix}.
 \label{eq:autonomic_jacobian}
@@ -189,7 +187,7 @@ From Eqs.~\eqref{eq:autonomic_network}--\eqref{eq:autonomic_jacobian}, Branchi's
 \Pi \equiv \left( \sum_{i=1}^{2} D_i^2 + \sum_{i,j=1}^{2} W_{ij}^2 \right)^{-1/2} = \frac{1}{\sqrt{D_1^2 + D_2^2 + W_{11}^2 + W_{22}^2 + W_{12}^2 + W_{21}^2}}.
 \label{eq:plasticity_def}
 \end{equation}
-Below an optimal plasticity $\Pi^$, high potential barriers trap the autonomic network in a single rigid mode; above $\Pi^$, internal coherence dissolves into noise.
+Below an optimal plasticity $\Pi^*$, high potential barriers trap the autonomic network in a single rigid mode; above $\Pi^*$, internal coherence dissolves into noise.
 \item \textbf{Dynamical Stability ($\lambda_{\max}$):} Governed by the leading eigenvalue real part of $\mathbf{J}$, measuring the exponential decay rate of acute perturbations (e.g., post-stressor vagal recovery):
 \begin{equation}
 \lambda_{\max} = \operatorname{Re}\left( \frac{\operatorname{tr}(\mathbf{J}) + \sqrt{\operatorname{tr}(\mathbf{J})^2 - 4\det(\mathbf{J})}}{2} \right),
@@ -208,12 +206,12 @@ Because $\Pi$ depends on the \emph{sum of squares} of coupling parameters while 
 Consider a symmetric mutual-inhibition autonomic network with $\tau_1 = \tau_2 = 1$, $D_1 = D_2 = D$, $W_{11} = W_{22} = 0$, and $W_{12} = W_{21} = -w < 0$. Its leading stability eigenvalue is $\lambda_{\max} = -D + w$ (criticality at $w = D$, $\Pi^* = (2D)^{-1}$), while its plasticity is $\Pi = [2(D^2 + w^2)]^{-1/2}$. Consequently, distinct parameter pairs $(D, w)$ and $(D', w')$ satisfying $D' - w' = D - w > 0$ yield identical local perturbation decay $\lambda_{\max}$ while differing arbitrarily in plasticity $\Pi$.
 \end{proposition}
 \begin{proof}
-For the symmetric Jacobian $\mathbf{J} = \begin{pmatrix} -D & -w \ -w & -D \end{pmatrix}$, the eigenvalues are $\lambda_{1,2} = -D \pm w$, so $\lambda_{\max} = -D + w$. Setting $D = 1.0, w = 0.8$ (State A: healthy active regulation) gives $\lambda_{\max} = -0.2$ and $\Pi_A = [2(1.0^2 + 0.8^2)]^{-1/2} \approx 0.55$. Setting $D' = 5.0, w' = 4.8$ (State B: chronically constrained regulation under restricted $\mathcal{U}(e_t)$) gives $\lambda_{\max} = -5.0 + 4.8 = -0.2$, whereas $\Pi_B = [2(5.0^2 + 4.8^2)]^{-1/2} \approx 0.10$. Thus $\lambda_{\max}$ is invariant while $\Pi_B / \Pi_A < 0.19$.
+For the symmetric Jacobian $\mathbf{J} = \begin{pmatrix} -D & -w \\ -w & -D \end{pmatrix}$, the eigenvalues are $\lambda_{1,2} = -D \pm w$, so $\lambda_{\max} = -D + w$. Setting $D = 1.0, w = 0.8$ (State A: healthy active regulation) gives $\lambda_{\max} = -0.2$ and $\Pi_A = [2(1.0^2 + 0.8^2)]^{-1/2} \approx 0.55$. Setting $D' = 5.0, w' = 4.8$ (State B: chronically constrained regulation under restricted $\mathcal{U}(e_t)$) gives $\lambda_{\max} = -5.0 + 4.8 = -0.2$, whereas $\Pi_B = [2(5.0^2 + 4.8^2)]^{-1/2} \approx 0.10$. Thus $\lambda_{\max}$ is invariant while $\Pi_B / \Pi_A < 0.19$.
 \end{proof}
-Figure~\ref{fig:autonomic_sim} confirms Proposition~3 via Euler--Maruyama stochastic integration of Eq.~\eqref{eq:autonomic_network} ($\sigma_1 = \sigma_2 = 0.15$, $\Delta t = 0.01$) subjected to an acute environmental demand pulse ($h_1 = -1.5, h_2 = +1.5$ for $t \in [15, 22]$). Although State~A and State~B lie on the exact same horizontal iso-stability line ($|\lambda_{\max}| = 0.20$, Panel~a), State~B exhibits a $>41%$ contraction in full-epoch vagal standard deviation ($\sigma_{z_1} = 0.33$ vs.\ $0.56$) and a severely blunted adaptive excursion during the stressor pulse (Panels~b--c). This explains why static resting heart rate or single-perturbation recovery rates fail to separate healthy stability from ``silent exhaustion'': high configurational barriers trap State~B in a rigid regime, reproducing the contracted epoch-to-epoch $\log\mathrm{HFP}$ variance observed empirically in exhausted workers \cite{collins2010reduced}.
+Figure~\ref{fig:autonomic_sim} illustrates Proposition~3 via Euler--Maruyama stochastic integration of Eq.~\eqref{eq:autonomic_network} ($\sigma_1 = \sigma_2 = 0.15$, $\Delta t = 0.01$) subjected to an acute environmental demand pulse ($h_1 = -1.5, h_2 = +1.5$ for $t \in [15, 22]$). Although State~A and State~B lie on the same horizontal iso-stability line ($|\lambda_{\max}| = 0.20$, Panel~a), State~B exhibits a smaller full-epoch vagal standard deviation in the checked seed-42 run ($\sigma_{z_1} = 0.39$ vs.\ $0.77$) and a blunted adaptive excursion during the stressor pulse (Panels~b--c). The model therefore illustrates why static resting heart rate or a single recovery rate may not distinguish equal local stability from differences in state accessibility; physiological interpretation and comparison with empirical $\log\mathrm{HFP}$ variance remain testable hypotheses \cite{collins2010reduced}.
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.96\textwidth]{autonomic_network_simulation.pdf}
+\includegraphics[width=0.96\textwidth]{figures/autonomic_network_simulation.pdf}
 \caption{Stochastic simulation of the coupled vagal--sympathetic network (Eq.~\ref{eq:autonomic_network}). \textbf{(a)} Two-dimensional $(\Pi, |\lambda_{\max}|)$ state plane demonstrating that State~A ($D=1.0, w=0.8$, green) and State~B ($D=5.0, w=4.8$, red) share identical local stability ($|\lambda_{\max}| = 0.20$) across the iso-stability line while differing more than five-fold in plasticity ($\Pi = 0.55$ vs.\ $0.10$). \textbf{(b--c)} Matched-noise trajectories under an acute environmental demand pulse ($t \in [15, 22]$), showing blunted dynamic range and contracted vagal variability ($\sigma_{z_1}$) in the low-plasticity exhausted state.}
 \label{fig:autonomic_sim}
 \end{figure}
@@ -224,19 +222,19 @@ Karasek's Principles 5 and 6 state that higher control levels must periodically 
 % ==============================================================================
 \subsection{Minimal 4-State Bipartite Model and Numerical Results}
 \label{sec:minimal_model}
-To verify Propositions~1--3 and Hypothesis~4 computationally, we implement a minimal four-state bipartite Markov network $(x, y) \in {0,1} \times {0,1}$ (cf.\ \cite{horowitz2014thermodynamics}, Fig.~1), where $x \in {0,1}$ denotes Controller regulatory mode (baseline vagal vs.\ active compensatory) and $y \in {0,1}$ denotes Plant load state (homeostatic vs.\ perturbed). Defining effective feedback gain $g_{\mathrm{fb}}(c_t, \mathcal{U}) = \kappa,\mathcal{U},c_t / (0.3 + c_t)$ with $\kappa = 2.5$, $k_Y = 1.0$, and $k_X = 4.0$, the bipartite transition rates are:
+To verify Propositions~1--3 and Hypothesis~4 computationally, we implement a minimal four-state bipartite Markov network $(x, y) \in \{0,1\} \times \{0,1\}$ (cf.\ \cite{horowitz2014thermodynamics}, Fig.~1), where $x \in \{0,1\}$ denotes Controller regulatory mode (baseline vagal vs.\ active compensatory) and $y \in \{0,1\}$ denotes Plant load state (homeostatic vs.\ perturbed). Defining effective feedback gain $g_{\mathrm{fb}}(c_t, \mathcal{U}) = \kappa\mathcal{U}c_t / (0.3 + c_t)$ with $\kappa = 2.5$, $k_Y = 1.0$, and $k_X = 4.0$, the bipartite transition rates are:
 \begin{align}
-w_{0}^{1,0} &= k_Y e^{0.6 d}, & w_{0}^{0,1} &= k_Y e^{-0.2 d}, & w_{1}^{1,0} &= k_Y e^{0.6 d - g_{\mathrm{fb}}}, & w_{1}^{0,1} &= k_Y e^{-0.2 d + g_{\mathrm{fb}}}, \label{eq:plant_rates} \
+w_{0}^{1,0} &= k_Y e^{0.6 d}, & w_{0}^{0,1} &= k_Y e^{-0.2 d}, & w_{1}^{1,0} &= k_Y e^{0.6 d - g_{\mathrm{fb}}}, & w_{1}^{0,1} &= k_Y e^{-0.2 d + g_{\mathrm{fb}}}, \label{eq:plant_rates} \\
 w_{1,0}^{0} &= k_X \mathcal{U} e^{-1.2}, & w_{0,1}^{0} &= k_X \mathcal{U} e^{+1.2}, & w_{1,0}^{1} &= k_X \mathcal{U} e^{+1.2}, & w_{0,1}^{1} &= k_X \mathcal{U} e^{-1.2}. \label{eq:ctrl_rates}
 \end{align}
 Solving $\mathbf{W}\mathbf{p} = \mathbf{0}$ yields exact stationary distributions $p(x,y)$ and cycle currents $\mathcal{J}(\mathcal{C})$. Coupling this fast stationary dissipation to the slow adaptive reserve equation $\dot{c}_t = \epsilon\big[\alpha r_t (1 - c_t)\frac{c_t^2}{0.12 + c_t^2} + \delta_0 - \beta \dot{\mathcal{S}}_i^X (1 + 0.6 d_t)\big]$ produces the phase behavior shown in Figure~\ref{fig:bipartite_sim}:
 \begin{itemize}
-\item \textbf{Coordination Dissipation & Efficiency (Panels a--b):} High environmental demand $d$ combined with restricted decision latitude $\mathcal{U}$ forces a steep rise in irreversible Controller entropy production $\dot{\mathcal{S}}_i^X$ and a sharp drop in informational efficiency $\varepsilon^X = \dot{\mathcal{I}} / \dot{\mathcal{S}}_r^X$, directly confirming Proposition~1.
+\item \textbf{Coordination Dissipation \& Efficiency (Panels a--b):} High environmental demand $d$ combined with restricted decision latitude $\mathcal{U}$ forces a steep rise in irreversible Controller entropy production $\dot{\mathcal{S}}_i^X$ and a sharp drop in informational efficiency $\varepsilon^X = \dot{\mathcal{I}} / \dot{\mathcal{S}}_r^X$, directly confirming Proposition~1.
 \item \textbf{Recovery Hysteresis (Panel c):} Sweeping demand $d$ upward ($0.2 \to 3.2$) and back downward ($3.2 \to 0.2$) under high decision latitude ($\mathcal{U} = 1.0$) produces smooth, reversible recovery of slow adaptive reserve $c_t$. Under restricted decision latitude ($\mathcal{U} = 0.25$), however, rising demand pushes $c_t$ across a fold threshold into a depleted state that remains trapped even after demand returns to baseline.
 \end{itemize}
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{bipartite_markov_simulation.pdf}
+\includegraphics[width=\textwidth]{figures/bipartite_markov_simulation.pdf}
 \caption{Numerical solution of the minimal four-state bipartite Controller--Plant Markov model (Eqs.~\ref{eq:plant_rates}--\ref{eq:ctrl_rates}). \textbf{(a)} Steady-state Controller irreversible entropy production $\dot{\mathcal{S}}_i^X$ across demand $d$ and decision latitude $\mathcal{U}$. \textbf{(b)} Informational efficiency $\varepsilon^X = \dot{\mathcal{I}} / \dot{\mathcal{S}}_r^X$, illustrating efficiency collapse in the high-demand, low-control quadrant. \textbf{(c)} Forward (exposure) and backward (recovery) demand sweeps of slow adaptive reserve $c_t$, demonstrating reversible recovery under high control ($\mathcal{U}=1.0$, green) versus persistent hysteresis trapping under low control ($\mathcal{U}=0.25$, red).}
 \label{fig:bipartite_sim}
 \end{figure}

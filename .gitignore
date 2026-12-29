@@ -214,6 +214,9 @@ tempCodeRunnerFile.py
 # PyPI configuration file
 .pypirc
 
+# Copyrighted and externally sourced reference material kept only locally
+papers/
+
 # Marimo
 marimo/_static/
 marimo/_lsp/

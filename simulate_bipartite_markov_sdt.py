@@ -1,219 +1,256 @@
-import numpy as np
+from pathlib import Path
+
 import matplotlib.pyplot as plt
+import numpy as np
 from scipy.linalg import null_space
 
-# ==============================================================================
-# 1. Exact 4-State Bipartite Markov Solver (Horowitz & Esposito, 2014)
-# ==============================================================================
-# Joint states: 0=(x=0, y=0), 1=(x=1, y=0), 2=(x=0, y=1), 3=(x=1, y=1)
-# x in {0,1}: Controller state (0 = Baseline/Vagal, 1 = Active/Compensatory)
-# y in {0,1}: Plant state (0 = Homeostatic, 1 = Perturbed/Loaded)
+
+FIGURE_DIR = Path(__file__).resolve().parent / "draft" / "figures"
+
 
 def build_bipartite_rates(d, U, c=1.0, k_plant=1.0, k_ctrl=4.0, coupling=2.5):
-    """
-    Constructs transition rates for the 4-state bipartite Controller-Plant network.
-    - d: Environmental demand (drives Plant excitation y: 0 -> 1)
-    - U: Decision latitude / action freedom in (0, 1] (scales Controller switching)
-    - c: Slow adaptive capacity / reserve (supports effective feedback gain)
-    """
-    # Effective feedback gain depends on both external latitude U and internal reserve c
-    g_fb = coupling * U * (c / (0.3 + c))
-    
-    # Plant transitions (x fixed): y=0 <-> y=1
-    # When x=0 (uncompensated), demand d pushes y -> 1 strongly.
-    # When x=1 (controller engaged), feedback suppresses y=1 and accelerates recovery y: 1 -> 0.
-    w_y10_x0 = k_plant * np.exp(0.6 * d)          # (0,0) -> (0,1)
-    w_y01_x0 = k_plant * np.exp(-0.2 * d)         # (0,1) -> (0,0)
-    
-    w_y10_x1 = k_plant * np.exp(0.6 * d - g_fb)   # (1,0) -> (1,1)
-    w_y01_x1 = k_plant * np.exp(-0.2 * d + g_fb)  # (1,1) -> (1,0)
-    
-    # Controller transitions (y fixed): x=0 <-> x=1
-    # Controller senses Plant state y and switches rate scaled by decision latitude U
-    rate_X = k_ctrl * U
-    w_x10_y0 = rate_X * np.exp(-1.2)              # (0,0) -> (1,0)
-    w_x01_y0 = rate_X * np.exp(+1.2)              # (1,0) -> (0,0)
-    
-    w_x10_y1 = rate_X * np.exp(+1.2)              # (0,1) -> (1,1)
-    w_x01_y1 = rate_X * np.exp(-1.2)              # (1,1) -> (0,1)
-    
-    # Assemble 4x4 rate matrix W (columns sum to 0, dp/dt = W @ p)
-    W = np.zeros((4, 4))
-    # Transitions along X (horizontal links)
-    W[1, 0], W[0, 1] = w_x10_y0, w_x01_y0
-    W[3, 2], W[2, 3] = w_x10_y1, w_x01_y1
-    # Transitions along Y (vertical links)
-    W[2, 0], W[0, 2] = w_y10_x0, w_y01_x0
-    W[3, 1], W[1, 3] = w_y10_x1, w_y01_x1
-    
-    for j in range(4):
-        W[j, j] = -np.sum(W[:, j])
-        
-    return W
+    """Construct the four-state Controller-Plant transition matrix."""
+    feedback_gain = coupling * U * (c / (0.3 + c))
+    plant_10_x0 = k_plant * np.exp(0.6 * d)
+    plant_01_x0 = k_plant * np.exp(-0.2 * d)
+    plant_10_x1 = k_plant * np.exp(0.6 * d - feedback_gain)
+    plant_01_x1 = k_plant * np.exp(-0.2 * d + feedback_gain)
+
+    controller_rate = k_ctrl * U
+    controller_10_y0 = controller_rate * np.exp(-1.2)
+    controller_01_y0 = controller_rate * np.exp(1.2)
+    controller_10_y1 = controller_rate * np.exp(1.2)
+    controller_01_y1 = controller_rate * np.exp(-1.2)
+
+    matrix = np.zeros((4, 4))
+    matrix[1, 0], matrix[0, 1] = controller_10_y0, controller_01_y0
+    matrix[3, 2], matrix[2, 3] = controller_10_y1, controller_01_y1
+    matrix[2, 0], matrix[0, 2] = plant_10_x0, plant_01_x0
+    matrix[3, 1], matrix[1, 3] = plant_10_x1, plant_01_x1
+    for column in range(4):
+        matrix[column, column] = -np.sum(matrix[:, column])
+    return matrix
+
 
 def solve_bipartite_thermodynamics(d, U, c=1.0):
-    """
-    Computes exact stationary distribution p(x,y), continuous information flow I_dot,
-    Controller reservoir dissipation Sr_X, entropy production Si_X, and efficiency eps_X.
-    """
-    W = build_bipartite_rates(d, U, c)
-    ns = null_space(W)
-    p = np.abs(ns[:, 0])
-    p /= np.sum(p)  # p = [p(0,0), p(1,0), p(0,1), p(1,1)]
-    
-    # Marginals
-    px = np.array([p[0] + p[2], p[1] + p[3]])
-    py = np.array([p[0] + p[1], p[2] + p[3]])
-    
-    # Conditional probabilities p(y|x) = p(x,y) / p(x)
-    py_given_x = np.array([
-        [p[0] / px[0], p[1] / px[1]],  # y=0 | x=0,1
-        [p[2] / px[0], p[3] / px[1]]   # y=1 | x=0,1
-    ])
-    
-    # Directed X currents (x'=0 -> x=1) for y=0 and y=1
-    J_x_y0 = W[1, 0] * p[0] - W[0, 1] * p[1]
-    J_x_y1 = W[3, 2] * p[2] - W[2, 3] * p[3]
-    
-    # Continuous Information Flow I_dot = I_dot^X (Eq. 10 & 17)
-    I_dot = (
-        J_x_y0 * np.log(py_given_x[0, 1] / py_given_x[0, 0]) +
-        J_x_y1 * np.log(py_given_x[1, 1] / py_given_x[1, 0])
+    """Compute the stationary distribution and Controller thermodynamics."""
+    matrix = build_bipartite_rates(d, U, c)
+    stationary = np.abs(null_space(matrix)[:, 0])
+    stationary /= np.sum(stationary)
+
+    p_x = np.array(
+        [stationary[0] + stationary[2], stationary[1] + stationary[3]]
     )
-    
-    # Controller Reservoir Entropy Flow Sr^X (Eq. 6 restricted to X transitions)
-    Sr_X = (
-        J_x_y0 * np.log(W[1, 0] / W[0, 1]) +
-        J_x_y1 * np.log(W[3, 2] / W[2, 3])
+    p_y = np.array(
+        [stationary[0] + stationary[1], stationary[2] + stationary[3]]
     )
-    
-    # Irreversible Entropy Production in Controller Si^X = Sr^X - I_dot >= 0 (Eq. 17)
-    Si_X = max(Sr_X - I_dot, 1e-12)
-    
-    # Informational Efficiency eps^X = I_dot / Sr^X <= 1 (Eq. 18)
-    eps_X = np.clip(I_dot / Sr_X, 0.0, 1.0) if Sr_X > 1e-12 else 0.0
-    
-    # Plant homeostatic stability (probability of remaining in unperturbed state y=0)
-    plant_stability = py[0]
-    
+    p_y_given_x = np.array(
+        [
+            [stationary[0] / p_x[0], stationary[1] / p_x[1]],
+            [stationary[2] / p_x[0], stationary[3] / p_x[1]],
+        ]
+    )
+    current_x_y0 = matrix[1, 0] * stationary[0] - matrix[0, 1] * stationary[1]
+    current_x_y1 = matrix[3, 2] * stationary[2] - matrix[2, 3] * stationary[3]
+
+    information_flow = (
+        current_x_y0
+        * np.log(p_y_given_x[0, 1] / p_y_given_x[0, 0])
+        + current_x_y1
+        * np.log(p_y_given_x[1, 1] / p_y_given_x[1, 0])
+    )
+    reservoir_entropy = (
+        current_x_y0 * np.log(matrix[1, 0] / matrix[0, 1])
+        + current_x_y1 * np.log(matrix[3, 2] / matrix[2, 3])
+    )
+    irreversible_entropy = max(reservoir_entropy - information_flow, 1e-12)
+    efficiency = (
+        np.clip(information_flow / reservoir_entropy, 0.0, 1.0)
+        if reservoir_entropy > 1e-12
+        else 0.0
+    )
     return {
-        "p": p, "I_dot": I_dot, "Sr_X": Sr_X,
-        "Si_X": Si_X, "eps_X": eps_X, "plant_stability": plant_stability
+        "p": stationary,
+        "I_dot": information_flow,
+        "Sr_X": reservoir_entropy,
+        "Si_X": irreversible_entropy,
+        "eps_X": efficiency,
+        "plant_stability": p_y[0],
     }
 
-# ==============================================================================
-# 2. Slow Reserve Hysteresis Sweep (Section 2.1 & Section 4.4)
-# ==============================================================================
+
 def simulate_hysteresis_sweep(U_val, d_min=0.2, d_max=3.2, n_pts=120):
-    """
-    Sweeps environmental demand d upward (strain exposure) and downward (restoration)
-    to test for bistability and recovery hysteresis in slow adaptive reserve c_t.
-    """
-    d_up = np.linspace(d_min, d_max, n_pts)
-    d_down = np.linspace(d_max, d_min, n_pts)
-    
-    def relax_c(d_val, c_init, steps=400, dt=0.05):
-        c = c_init
+    """Sweep demand upward and downward to test slow-reserve hysteresis."""
+    demand_up = np.linspace(d_min, d_max, n_pts)
+    demand_down = np.linspace(d_max, d_min, n_pts)
+
+    def relax_capacity(demand, initial, steps=400, dt=0.05):
+        capacity = initial
         for _ in range(steps):
-            res = solve_bipartite_thermodynamics(d_val, U_val, c)
-            # Slow evolution: recovery/anabolic replenishment vs. coordination dissipation drain
-            # Nonlinear cooperative stabilization threshold around c ~ 0.45
-            recovery = 0.42 * (1.0 - c) * (c**2 / (0.12 + c**2)) + 0.04
-            drain = 0.28 * res["Si_X"] * (1.0 + 0.6 * d_val)
-            dc = recovery - drain
-            c = np.clip(c + dt * dc, 0.02, 1.0)
-        return c
+            result = solve_bipartite_thermodynamics(demand, U_val, capacity)
+            recovery = (
+                0.42
+                * (1.0 - capacity)
+                * (capacity**2 / (0.12 + capacity**2))
+                + 0.04
+            )
+            drain = 0.28 * result["Si_X"] * (1.0 + 0.6 * demand)
+            capacity = np.clip(
+                capacity + dt * (recovery - drain), 0.02, 1.0
+            )
+        return capacity
 
-    c_up = []
-    c_curr = 0.92
-    for d_val in d_up:
-        c_curr = relax_c(d_val, c_curr)
-        c_up.append(c_curr)
-        
-    c_down = []
-    for d_val in d_down:
-        c_curr = relax_c(d_val, c_curr)
-        c_down.append(c_curr)
-        
-    return d_up, np.array(c_up), d_down, np.array(c_down)
+    capacity_up = []
+    current_capacity = 0.92
+    for demand in demand_up:
+        current_capacity = relax_capacity(demand, current_capacity)
+        capacity_up.append(current_capacity)
 
-# ==============================================================================
-# 3. Run Simulations & Generate Publication Figure
-# ==============================================================================
-d_grid = np.linspace(0.2, 3.0, 40)
-U_grid = np.linspace(0.15, 1.0, 40)
+    capacity_down = []
+    for demand in demand_down:
+        current_capacity = relax_capacity(demand, current_capacity)
+        capacity_down.append(current_capacity)
 
-Si_map = np.zeros((len(U_grid), len(d_grid)))
-eps_map = np.zeros((len(U_grid), len(d_grid)))
+    return (
+        demand_up,
+        np.asarray(capacity_up),
+        demand_down,
+        np.asarray(capacity_down),
+    )
 
-for i, U_val in enumerate(U_grid):
-    for j, d_val in enumerate(d_grid):
-        out = solve_bipartite_thermodynamics(d_val, U_val, c=0.85)
-        Si_map[i, j] = out["Si_X"]
-        eps_map[i, j] = out["eps_X"]
 
-# Run hysteresis sweeps for High Control (U=1.0) vs Low Control (U=0.25)
-d_up_hi, c_up_hi, d_dn_hi, c_dn_hi = simulate_hysteresis_sweep(U_val=1.0)
-d_up_lo, c_up_lo, d_dn_lo, c_dn_lo = simulate_hysteresis_sweep(U_val=0.25)
+def generate_bipartite_figure(output_dir=FIGURE_DIR):
+    """Generate thermodynamic heat maps and reserve-hysteresis trajectories."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    demand_grid = np.linspace(0.2, 3.0, 40)
+    latitude_grid = np.linspace(0.15, 1.0, 40)
+    entropy_map = np.zeros((len(latitude_grid), len(demand_grid)))
+    efficiency_map = np.zeros_like(entropy_map)
 
-plt.rcParams.update({
-    "font.family": "serif",
-    "font.size": 10,
-    "axes.labelsize": 10,
-    "axes.titlesize": 11,
-    "legend.fontsize": 8.5,
-    "figure.dpi": 300
-})
+    for latitude_index, latitude in enumerate(latitude_grid):
+        for demand_index, demand in enumerate(demand_grid):
+            result = solve_bipartite_thermodynamics(demand, latitude, c=0.85)
+            entropy_map[latitude_index, demand_index] = result["Si_X"]
+            efficiency_map[latitude_index, demand_index] = result["eps_X"]
 
-fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.2))
-plt.subplots_adjust(wspace=0.32)
+    demand_up_high, capacity_up_high, demand_down_high, capacity_down_high = (
+        simulate_hysteresis_sweep(U_val=1.0)
+    )
+    demand_up_low, capacity_up_low, demand_down_low, capacity_down_low = (
+        simulate_hysteresis_sweep(U_val=0.25)
+    )
 
-# --- Panel A: Controller Entropy Production Heatmap ---
-im1 = axes[0].imshow(
-    Si_map, origin="lower", aspect="auto",
-    extent=[d_grid[0], d_grid[-1], U_grid[0], U_grid[-1]],
-    cmap="magma"
-)
-cbar1 = fig.colorbar(im1, ax=axes[0], fraction=0.046, pad=0.04)
-cbar1.set_label("Controller Dissipation $\\dot{\\mathcal{S}}_i^X$")
-axes[0].set_xlabel("Environmental Demand ($d$)")
-axes[0].set_ylabel("Decision Latitude ($\\mathcal{U}$)")
-axes[0].set_title("(a) Coordination Dissipation $\\dot{\\mathcal{S}}_i^X$")
+    plt.rcParams.update(
+        {
+            "font.family": "serif",
+            "font.size": 10,
+            "axes.labelsize": 10,
+            "axes.titlesize": 11,
+            "legend.fontsize": 8.5,
+            "figure.dpi": 300,
+        }
+    )
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.2))
+    plt.subplots_adjust(wspace=0.32)
 
-# --- Panel B: Informational Efficiency Heatmap ---
-im2 = axes[1].imshow(
-    eps_map, origin="lower", aspect="auto",
-    extent=[d_grid[0], d_grid[-1], U_grid[0], U_grid[-1]],
-    cmap="viridis", vmin=0, vmax=1
-)
-cbar2 = fig.colorbar(im2, ax=axes[1], fraction=0.046, pad=0.04)
-cbar2.set_label("Informational Efficiency $\\varepsilon^X = \\dot{\\mathcal{I}} / \\dot{\\mathcal{S}}_r^X$")
-axes[1].set_xlabel("Environmental Demand ($d$)")
-axes[1].set_ylabel("Decision Latitude ($\\mathcal{U}$)")
-axes[1].set_title("(b) Informational Efficiency $\\varepsilon^X$")
+    entropy_image = axes[0].imshow(
+        entropy_map,
+        origin="lower",
+        aspect="auto",
+        extent=[
+            demand_grid[0],
+            demand_grid[-1],
+            latitude_grid[0],
+            latitude_grid[-1],
+        ],
+        cmap="magma",
+    )
+    entropy_bar = fig.colorbar(
+        entropy_image, ax=axes[0], fraction=0.046, pad=0.04
+    )
+    entropy_bar.set_label(r"Controller dissipation $\dot{\mathcal{S}}_i^X$")
+    axes[0].set_xlabel(r"Environmental demand ($d$)")
+    axes[0].set_ylabel(r"Decision latitude ($\mathcal{U}$)")
+    axes[0].set_title(r"(a) Coordination dissipation $\dot{\mathcal{S}}_i^X$")
 
-# --- Panel C: Hysteresis Loop in Slow Adaptive Reserve c_t ---
-axes[2].plot(d_up_hi, c_up_hi, color="#1b7837", lw=2.0, label="High Control ($\\mathcal{U}=1.0$): Exposure")
-axes[2].plot(d_dn_hi, c_dn_hi, color="#1b7837", lw=1.5, ls="--", label="High Control ($\\mathcal{U}=1.0$): Recovery")
+    efficiency_image = axes[1].imshow(
+        efficiency_map,
+        origin="lower",
+        aspect="auto",
+        extent=[
+            demand_grid[0],
+            demand_grid[-1],
+            latitude_grid[0],
+            latitude_grid[-1],
+        ],
+        cmap="viridis",
+        vmin=0,
+        vmax=1,
+    )
+    efficiency_bar = fig.colorbar(
+        efficiency_image, ax=axes[1], fraction=0.046, pad=0.04
+    )
+    efficiency_bar.set_label(r"Informational efficiency $\varepsilon^X$")
+    axes[1].set_xlabel(r"Environmental demand ($d$)")
+    axes[1].set_ylabel(r"Decision latitude ($\mathcal{U}$)")
+    axes[1].set_title(r"(b) Informational efficiency $\varepsilon^X$")
 
-axes[2].plot(d_up_lo, c_up_lo, color="#d73027", lw=2.0, label="Low Control ($\\mathcal{U}=0.25$): Exposure")
-axes[2].plot(d_dn_lo, c_dn_lo, color="#d73027", lw=1.5, ls="--", label="Low Control ($\\mathcal{U}=0.25$): Recovery")
+    axes[2].plot(
+        demand_up_high,
+        capacity_up_high,
+        color="#1b7837",
+        lw=2.0,
+        label=r"High control: exposure",
+    )
+    axes[2].plot(
+        demand_down_high,
+        capacity_down_high,
+        color="#1b7837",
+        lw=1.5,
+        ls="--",
+        label=r"High control: recovery",
+    )
+    axes[2].plot(
+        demand_up_low,
+        capacity_up_low,
+        color="#d73027",
+        lw=2.0,
+        label=r"Low control: exposure",
+    )
+    axes[2].plot(
+        demand_down_low,
+        capacity_down_low,
+        color="#d73027",
+        lw=1.5,
+        ls="--",
+        label=r"Low control: recovery",
+    )
+    axes[2].annotate(
+        "Persistent depletion",
+        xy=(
+            0.8,
+            capacity_down_low[np.argmin(np.abs(demand_down_low - 0.8))],
+        ),
+        xytext=(1.15, 0.25),
+        arrowprops=dict(arrowstyle="->", color="#d73027"),
+        fontsize=8.5,
+        fontweight="bold",
+        color="#d73027",
+    )
+    axes[2].set_xlabel(r"Environmental demand ($d$)")
+    axes[2].set_ylabel(r"Slow adaptive reserve ($c_t$)")
+    axes[2].set_title("(c) Recovery under low and high control")
+    axes[2].set_ylim(0.0, 1.05)
+    axes[2].legend(loc="lower left", frameon=True, fontsize=7.8)
+    axes[2].grid(True, linestyle="--", alpha=0.3)
 
-axes[2].annotate(
-    "Hysteresis Trap\n(Persistent Depletion)",
-    xy=(0.8, c_dn_lo[np.argmin(np.abs(d_dn_lo - 0.8))]),
-    xytext=(1.15, 0.25),
-    arrowprops=dict(arrowstyle="->", color="#d73027"),
-    fontsize=8.5, fontweight="bold", color="#d73027"
-)
+    stem = "bipartite_markov_simulation"
+    fig.savefig(output_dir / f"{stem}.pdf", bbox_inches="tight")
+    fig.savefig(output_dir / f"{stem}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved {output_dir / stem}.pdf and .png.")
 
-axes[2].set_xlabel("Environmental Demand ($d$)")
-axes[2].set_ylabel("Slow Adaptive Reserve ($c_t$)")
-axes[2].set_title("(c) Recovery Hysteresis Under Low Control")
-axes[2].set_ylim(0.0, 1.05)
-axes[2].legend(loc="lower left", frameon=True, fontsize=7.8)
-axes[2].grid(True, linestyle="--", alpha=0.3)
 
-plt.savefig("bipartite_markov_simulation.pdf", bbox_inches="tight")
-plt.savefig("bipartite_markov_simulation.png", dpi=300, bbox_inches="tight")
-print("Saved bipartite_markov_simulation.pdf and .png successfully.")
+if __name__ == "__main__":
+    generate_bipartite_figure()
