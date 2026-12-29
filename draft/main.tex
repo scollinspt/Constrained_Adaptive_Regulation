@@ -1,0 +1,306 @@
+\documentclass{article}
+
+\usepackage{arxiv}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{bm}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, decorations.pathreplacing}
+
+% Custom Mathematical & Epistemological Environments
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{hypothesis}{Hypothesis}
+\newtheorem{remark}{Remark}
+
+\title{Constrained Adaptive Regulation: A Stochastic-Thermodynamic and Dynamical Formalization of Stress-Disequilibrium Theory}
+
+\author{
+  Sean M.~Collins, PT, ScD \\
+  School of Health \\
+  Plymouth State University \\
+  Plymouth, NH, USA \\
+  \texttt{smcollins1@plymouth.edu}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Karasek's Stress-Disequilibrium Theory (SDT) proposes that chronic low social and environmental control (restricted decision latitude) impairs an organism's internal physiological ordering capacity, driving regulatory systems across stability thresholds into lower-complexity chronic disease states. While empirically supported by ambulatory autonomic monitoring and occupational epidemiology, SDT's original formulation—and its recent multilevel extension in the Associationalist Demand--Control (ADC) and JCQ~2.0 framework—relied on qualitative Carnot heat-engine and ``NegEntropy pump'' analogies that conflate equilibrium thermal efficiency with far-from-equilibrium regulation. Here, we reconstruct SDT using bipartite stochastic thermodynamics, the Thermodynamic Uncertainty Relation (TUR), and a three-coordinate dynamical stability framework (plasticity, dynamical stability, and criticality). Modeling the organism as a nested fast--slow Controller--System--Environment triad, we demonstrate via exact Markov cycle calculations and stochastic differential equation simulations how external action constraints sever low-dissipation global feedback cycles, inflate informational coordination costs, collapse the effective number of accessible regulatory states ($N_{\mathrm{eff}}$), and induce state-dependent recovery hysteresis. Furthermore, we derive a two-branch coupled autonomic network model proving why identical local perturbation stability can mask severe plasticity loss, and we specify five falsifiable empirical hypotheses alongside explicit physical bookkeeping rules for testing across cardiac and motor systems.
+\end{abstract}
+
+\keywords{Stress-Disequilibrium Theory \and Stochastic Thermodynamics \and Information Flow \and Thermodynamic Uncertainty Relation \and Autonomic Regulation \and Criticality \and Decision Latitude}
+
+% ==============================================================================
+\section{Introduction}
+% ==============================================================================
+
+\subsection{From Demand--Control to Stress-Disequilibrium}
+Decades of occupational epidemiology and ambulatory psychophysiology demonstrate that chronic exposure to high psychological demands paired with low decision latitude (``job strain'') elevates cardiovascular morbidity and mortality through pathways not fully explained by conventional risk factors \cite{karasek1990healthy, collins2003dissertation, collins2005autonomic}. In ambulatory electrocardiographic (ECG) studies, high demands elicit acute sympathetic activation during work, whereas low external control is associated with persistent reductions in cardiac vagal modulation (high-frequency power, HFP) and contracted regulatory variance across both work and rest periods \cite{collins2005autonomic, collins2010reduced}.
+
+To explain how external organizational constraints produce internal physiological deregulation, Karasek \cite{karasek2008low} formulated the \emph{Stress-Disequilibrium Theory} (SDT). SDT posits that living organisms maintain stability not at static thermodynamic equilibrium, but through continuous flows of energy and order orchestrated by a central controller (the central nervous system, CNS) over physiological subsystems. When external constraints restrict behavioral and regulatory degrees of freedom, the controller's ``ordering capacity'' is depleted, forcing subsystems into secondary, inefficient compensatory regimes and ultimately into a lower-complexity equilibrium corresponding to chronic disease. More recently, Karasek and colleagues generalized the task-level Demand--Control--Support model into the multilevel \emph{Associationalist Demand--Control} (ADC) framework and the Job Content Questionnaire~2.0 (JCQ~2.0), extending demand, control, and stability-support constructs across organizational and external-to-work levels \cite{karasek2025multilevel, formazin2025structure}. However, while JCQ~2.0 establishes the sociological and psychometric measurement architecture across levels, its underlying within-person physiological mechanism still rests on SDT's qualitative thermodynamic analogies \cite{karasek2025multilevel}.
+
+\subsection{The Formalization Gap}
+Despite its explanatory power, Karasek's \cite{karasek2008low, karasek2025multilevel} formulation relied heavily on qualitative metaphors—comparing physiological regulation to a Carnot heat engine and introducing a ``NegEntropy pump'' to describe how low-level metabolic energy is converted into high-level control capacity. From the standpoint of modern non-equilibrium statistical physics \cite{prigogine1978time, horowitz2014thermodynamics, marsland2019thermodynamic}, classical heat-engine analogies are insufficient for open biological systems: organisms do not extract mechanical work from static temperature differentials, nor is ``NegEntropy'' a directly measurable physiological fluid.
+
+\subsection{Scope and Physical Bookkeeping}
+The objective of this paper is to replace SDT's qualitative thermodynamic analogies with a rigorous, falsifiable mathematical framework that supplies the micro-level dynamical foundation for multilevel demand--control models. To prevent category errors between physical dissipation and signal statistics, we enforce three bookkeeping rules throughout:
+\begin{enumerate}
+    \item \textbf{Boundary and Reservoir Explicitness:} Subsystem boundaries (Controller $X$, Physiological Plant $Y$, Environment $E$), energy units ($k_B T$), and local detailed balance conditions are specified prior to computing entropy production.
+    \item \textbf{Latent vs.\ Observable Separation:} Latent state variables (slow adaptive reserve $c_t$, thermodynamic entropy production $\dot{S}_i$) are distinguished from empirical time-series estimators (RR intervals, $\log\mathrm{HFP}$, multiscale entropy, Poincaré residuals) via an explicit measurement map \cite{xiong2017entropy, prokhorov2021interbeat}.
+    \item \textbf{Preservation of Bidirectional Dynamics:} The formalism accounts symmetrically for both \emph{degeneration} (strain-induced collapse of complexity) and \emph{growth} (active-work expansion of adaptive capacity).
+\end{enumerate}
+
+% ==============================================================================
+\section{Bipartite Information Thermodynamics of the Controller--System--Environment Triad}
+% ==============================================================================
+
+\subsection{Fast--Slow Stochastic State Space}
+Following Karasek's nested three-part paradigm (Principle 1 in \cite{karasek2008low}), let $x_t \in \mathcal{X}$ denote the fast physiological state of the regulated plant (e.g., cardiac pacemaker and vascular effectors), $u_t \in \mathcal{U}(e_t)$ denote the feasible control action selected by the central controller given environmental state $e_t$, $d_t$ denote external disturbances (demands), and $c_t \in \mathbb{R}_{>0}$ denote a slow latent adaptive capacity (phenotypic/autonomic reserve). The coupled dynamics evolve across separated timescales ($\epsilon \ll 1$):
+\begin{align}
+    dx_t &= f(x_t, u_t, e_t, c_t)\,dt + G(x_t)\,dW_t, \label{eq:fast_sde} \\
+    \frac{dc_t}{dt} &= \epsilon \, g\big(c_t, d_t, \mathcal{U}(e_t), r_t\big), \label{eq:slow_ode}
+\end{align}
+where $W_t$ is a standard Wiener process representing intrinsic physiological noise, $\mathcal{U}(e_t)$ formalizes \emph{decision latitude} as the environmentally constrained set of accessible control strategies, and $r_t \in \{0,1\}$ indicates protected recovery states (e.g., sleep).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1.6cm and 2.4cm,
+    box/.style={rectangle, draw=black, thick, rounded corners=4pt, minimum width=2.8cm, minimum height=1.2cm, align=center, fill=white},
+    env/.style={rectangle, draw=black!70, dashed, thick, rounded corners=8pt, inner sep=14pt, fill=gray!5},
+    flow/.style={-{Stealth[scale=1.2]}, thick}
+]
+    % Nodes
+    \node[box, fill=blue!8] (controller) {\textbf{Controller ($X$)} \\ Central Autonomic / CNS \\ \footnotesize Action Set $u_t \in \mathcal{U}(e_t)$};
+    \node[box, fill=teal!8, right=3.2cm of controller] (system) {\textbf{System / Plant ($Y$)} \\ Cardiac / Motor Effectors \\ \footnotesize State $x_t$, Reserve $c_t$};
+
+    % Environment Enclosure
+    \begin{scope}[on background layer]
+        \node[env, fit=(controller) (system), label={[anchor=north west, font=\bfseries]north west:Environment ($E$): Demands $d_t$, Constraints $\mathcal{U}(e_t)$, Recovery $r_t$}] (environment) {};
+    \end{scope}
+
+    % Bipartite Information & Energy Flows
+    \draw[flow, blue!70!black] (controller.20) -- node[above, font=\footnotesize] {Control / Info Flow $\dot{I}^Y < 0$ (Flow 3)} (system.160);
+    \draw[flow, teal!70!black] (system.200) -- node[below, font=\footnotesize] {Sensory Feedback $\dot{I}^X > 0$ (Flow 4)} (controller.340);
+
+    % Environmental Exchanges
+Use code with caution.
+
+\draw[flow, red!70!black] ([yshift=0.9cm]system.north) -- node[right, font=\footnotesize] {Free Energy Input $\dot{S}_r^Y$ (Flow 1)} (system.north);
+\draw[flow, orange!80!black] (system.south) -- node[right, font=\footnotesize] {External Work / Dissipation (Flow 2)} ([yshift=-0.9cm]system.south);
+\draw[flow, purple!70!black] ([yshift=0.9cm]controller.north) -- node[left, font=\footnotesize] {Metabolic Cost $\dot{S}_r^X$} (controller.north);
+\end{tikzpicture}
+\caption{Bipartite thermodynamic representation of Karasek's nested Controller--System--Environment model, mapping SDT Flows 1--4 onto the continuous information-flow formalism of Horowitz and Esposito\cite{horowitz2014thermodynamics}. Environmental constraints $\mathcal{U}(e_t)$ restrict feasible transitions in $X$, altering global cycle currents $\mathcal{J}(\mathcal{C})$.}
+\label{fig:bipartite_sdt}
+\end{figure}
+\subsection{Bipartite Master Equation and Subsystem Second Laws}
+To quantify the energetic cost of coordination without invoking equilibrium heat engines, we adopt the bipartite stochastic thermodynamic formalism of Horowitz and Esposito \cite{horowitz2014thermodynamics}. Discretizing the joint state space into mesostates $(x, y)$ representing Controller ($X$) and Plant ($Y$) configurations, the joint probability distribution $p(x,y)$ evolves via a continuous-time Markov master equation:
+\begin{equation}
+d_t p(x,y) = \sum_{x',y'} J_{x,x'}^{y,y'} = \sum_{x'} J_{x,x'}^{y} + \sum_{y'} J_{x}^{y,y'},
+\label{eq:bipartite_master}
+\end{equation}
+where the bipartite condition enforces that $X$ and $Y$ influence each other's transition rates ($w_{x,x'}^y$ and $w_x^{y,y'}$) without jumping simultaneously. Under local detailed balance, total irreversible entropy production $\dot{S}_i = \dot{S}_i^X + \dot{S}_i^Y \ge 0$ decomposes into two subsystem second laws:
+\begin{align}
+\dot{S}_i^X &= d_t S^X + \dot{S}_r^X - \dot{I}^X \ge 0, \label{eq:second_law_X} \
+\dot{S}_i^Y &= d_t S^Y + \dot{S}r^Y - \dot{I}^Y \ge 0, \label{eq:second_law_Y}
+\end{align}
+where $S^X$ and $S^Y$ are marginal Shannon entropies, $\dot{S}r^X$ and $\dot{S}r^Y$ are environmental reservoir entropy flows (metabolic dissipation), and $\dot{I}^X, \dot{I}^Y$ partition the time derivative of mutual information $d_t I(X;Y) = \dot{I}^X + \dot{I}^Y$:
+\begin{equation}
+\dot{I}^X = \sum{x \ge x';, y} J{x,x'}^y \ln \frac{p(y \mid x)}{p(y \mid x')}, \qquad
+\dot{I}^Y = \sum{x;, y \ge y'} J_x^{y,y'} \ln \frac{p(x \mid y)}{p(x \mid y')}.
+\label{eq:info_flows}
+\end{equation}
+\subsection{Formalizing Coordination Burden and Informational Efficiency}
+In a non-equilibrium steady state ($d_t S^X = d_t S^Y = d_t I = 0$), information generated by the Controller sensing the Plant ($\dot{\mathcal{I}} \equiv \dot{I}^X > 0$) is continuously consumed to steer Plant transitions ($\dot{I}^Y = -\dot{\mathcal{I}} < 0$). Equation~\eqref{eq:second_law_X} imposes a strict lower bound on Controller metabolic dissipation:
+\begin{equation}
+\dot{\mathcal{S}}_r^X \ge \dot{\mathcal{I}}, \qquad \varepsilon^X \equiv \frac{\dot{\mathcal{I}}}{\dot{\mathcal{S}}_r^X} \le 1.
+\label{eq:controller_efficiency}
+\end{equation}
+Decomposing steady-state currents into fundamental graph cycles $\mathcal{C}$ (global cycles coupling $X$ and $Y$) and $\mathcal{C}_X, \mathcal{C}Y$ (local subsystem cycles) yields \cite{horowitz2014thermodynamics}:
+\begin{equation}
+\dot{\mathcal{S}}i^X = \sum{\mathcal{C}} \mathcal{J}(\mathcal{C})\big[\mathcal{F}^X(\mathcal{C}) - \mathcal{F}^I(\mathcal{C})\big] + \sum{\mathcal{C}_X} \mathcal{J}(\mathcal{C}_X)\mathcal{F}^X(\mathcal{C}_X) \ge 0,
+\label{eq:cycle_decomp}
+\end{equation}
+where $\mathcal{F}^I(\mathcal{C})$ is the information affinity along global cycle $\mathcal{C}$.
+\begin{proposition}[Constraint-Induced Coordination Burden]
+Suppose environmental restrictions shrink the feasible action set $\mathcal{U}(e_t)$ by severing or penalizing low-affinity global regulatory cycles $\mathcal{C}$ while external disturbance $d_t$ holds required Plant stability constant. To preserve $\dot{\mathcal{I}}$ across remaining pathways, the Controller must either increase global information affinity $\mathcal{F}^I(\mathcal{C})$ or elevate local dissipation $\sum_{\mathcal{C}_X} \mathcal{J}(\mathcal{C}_X)\mathcal{F}^X(\mathcal{C}_X)$, strictly reducing informational efficiency $\varepsilon^X$.
+\end{proposition}
+% ==============================================================================
+\section{Oscillatory Precision, Effective States, and the Thermodynamic Uncertainty Relation}
+% ==============================================================================
+\subsection{Physiological Rhythms as Stochastic Clocks}
+Cardiovascular, respiratory, and locomotor control depend on sustained rhythmic coordination (e.g., respiratory sinus arrhythmia and baroreflex loops). Following Marsland, Cui, and Horowitz\cite{marsland2019thermodynamic}, consider an ensemble of trajectories executing $n$ regulatory cycles with stochastic completion time $\tau_n$ and asymptotic variance $\mathrm{Var}(\tau_n) = D n$. Regulatory precision is quantified by the number of coherent cycles before phase desynchronization:
+\begin{equation}
+\mathcal{N} \equiv \frac{T^2}{D},
+\label{eq:coherent_cycles}
+\end{equation}
+where $T \equiv \langle \tau_1 \rangle$ is the mean cycle period.
+\subsection{The TUR Bound and Effective State Collapse ($N_{\mathrm{eff}}$)}
+By the Thermodynamic Uncertainty Relation (TUR) \cite{marsland2019thermodynamic}, the regulatory precision of any Markovian biological oscillator is bounded above by half the entropy produced per cycle, $\Delta S \equiv \dot{S} T$ (in units of $k_B = 1$):
+\begin{equation}
+\mathcal{N} \le \frac{\Delta S}{2}, \qquad N_{\mathrm{eff}} \equiv \lim_{\Delta S \to \infty} \mathcal{N}.
+\label{eq:tur_bound}
+\end{equation}
+For a system composed of $M$ interacting regulatory subunits, each possessing $N$ internal states, the asymptotic ceiling $N_{\mathrm{eff}}$ satisfies $N_{\mathrm{eff}} \le N M$, achieving equality only when all regulatory states are accessible and transition rates are balanced. Furthermore, collective oscillations require a critical minimum dissipation per cycle $\Delta S_c$ below which the system undergoes a Hopf bifurcation into a non-oscillatory fixed point \cite{marsland2019thermodynamic}.
+\begin{proposition}[Depletion of Ordering Capacity as $N_{\mathrm{eff}}$ Contraction]
+Karasek's ``ordering capacity'' corresponds formally to the effective number of accessible regulatory states $N_{\mathrm{eff}}(\mathcal{U}, c_t)$. Under chronic low decision latitude ($\mathcal{U}(e_t)$ restricted), accessible regulatory configurations are pruned ($N_{\mathrm{eff}} \ll NM$), lowering the saturation ceiling $\Delta S_b \equiv 2 N_{\mathrm{eff}}$. Simultaneously, high psychological or metabolic demand drives $\Delta S \gg \Delta S_b$. Consequently, the organism operates far below the TUR efficiency bound ($\mathcal{N} \ll \Delta S / 2$): high metabolic dissipation yields poor regulatory precision, and if slow adaptive reserve $c_t$ erodes until $\Delta S < \Delta S_c$, coherent autonomic oscillation collapses into rigid, low-dimensional dynamics.
+\end{proposition}
+To illustrate Proposition~2 numerically, Figure~\ref{fig:tur_precision} evaluates exact asymptotic current fluctuations via the Moore--Penrose pseudoinverse of the transition rate matrix $\mathbf{W}$ for the four-state bipartite sensing-and-correction cycle introduced in Section~\ref{sec:minimal_model}. Under high decision latitude ($\mathcal{U} = 1.0$), coherent regulatory precision $\mathcal{N}$ tracks close to the universal TUR bound ($\Delta S / 2$) before saturating near the full four-state ceiling ($N_{\mathrm{eff}} \approx 4$). Conversely, restricting decision latitude ($\mathcal{U} = 0.25$) creates a kinetic bottleneck in the Controller, collapsing $N_{\mathrm{eff}}$ and forcing the system to dissipate substantially more entropy per cycle ($\Delta S$) while achieving inferior regulatory precision.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{tur_precision_bound.pdf}
+\caption{Exact Thermodynamic Uncertainty Relation (TUR) precision curves ($\mathcal{N} = T^2 / D$ versus entropy production per cycle $\Delta S$) for the four-state bipartite Controller--Plant cycle across increasing environmental demand $d \in [0.3, 4.5]$. High decision latitude ($\mathcal{U} = 1.0$, green) approaches the universal bound $\mathcal{N} = \Delta S / 2$ (dashed) and saturates near the full four-state capacity, whereas restricted decision latitude ($\mathcal{U} = 0.25$, red) collapses $N_{\mathrm{eff}}$ and degrades regulatory efficiency.}
+\label{fig:tur_precision}
+\end{figure}
+% ==============================================================================
+\section{Three Coordinates of Adaptive Capacity: Plasticity, Stability, and Criticality}
+% ==============================================================================
+\subsection{Coupled Autonomic Network Formulation}
+A persistent ambiguity in stress physiology is whether reduced physiological variability reflects maladaptive rigidity or efficient task stabilization \cite{mangalam2026constrained}. Adapting Branchi's \cite{branchi2026plasticity} coupled-network coordinates to autonomic regulation resolves this ambiguity. Let $\mathbf{z}(t) = [z_1(t), z_2(t)]^\top$ denote normalized deviations of parasympathetic/vagal ($z_1$) and sympathetic ($z_2$) regulatory tone around baseline:
+\begin{equation}
+\tau_i \frac{dz_i}{dt} = -D_i z_i + \sum_{j=1}^{2} W_{ij}(c_t, \mathcal{U}),\phi(z_j) + h_i(d_t) + \sigma_i \xi_i(t), \qquad i \in {1,2},
+\label{eq:autonomic_network}
+\end{equation}
+where $\tau_i > 0$ is the intrinsic time constant of branch $i$ ($\tau_1 < \tau_2$), $D_i > 0$ is intrinsic homeostatic self-damping, $W_{ij}(c_t, \mathcal{U})$ is the cross-coupling matrix shaped by slow reserve $c_t$ and environmental action constraints $\mathcal{U}(e_t)$, $\phi(z_j) = \tanh(z_j)$ is a smooth physiological response function with $\phi'(0)=1$, $h_i(d_t)$ is contextual demand bias, and $\sigma_i \xi_i(t)$ is intrinsic stochastic noise. Linearizing Eq.~\eqref{eq:autonomic_network} around $\mathbf{z}^* = \mathbf{0}$ under zero contextual bias ($h_i = 0$) yields the Jacobian matrix:
+\begin{equation}
+\mathbf{J} = \begin{pmatrix}
+\dfrac{-D_1 + W_{11}}{\tau_1} & \dfrac{W_{12}}{\tau_1} \[8pt]
+\dfrac{W_{21}}{\tau_2} & \dfrac{-D_2 + W_{22}}{\tau_2}
+\end{pmatrix}.
+\label{eq:autonomic_jacobian}
+\end{equation}
+\subsection{Closed-Form Coordinates: Plasticity, Stability, and Criticality}
+From Eqs.~\eqref{eq:autonomic_network}--\eqref{eq:autonomic_jacobian}, Branchi's \cite{branchi2026plasticity} three orthogonal coordinates of adaptive capacity take explicit analytical forms:
+\begin{enumerate}
+\item \textbf{Plasticity ($\Pi$):} Defined as the inverse of the total configurational constraint resisting state reconfiguration:
+\begin{equation}
+\Pi \equiv \left( \sum_{i=1}^{2} D_i^2 + \sum_{i,j=1}^{2} W_{ij}^2 \right)^{-1/2} = \frac{1}{\sqrt{D_1^2 + D_2^2 + W_{11}^2 + W_{22}^2 + W_{12}^2 + W_{21}^2}}.
+\label{eq:plasticity_def}
+\end{equation}
+Below an optimal plasticity $\Pi^$, high potential barriers trap the autonomic network in a single rigid mode; above $\Pi^$, internal coherence dissolves into noise.
+\item \textbf{Dynamical Stability ($\lambda_{\max}$):} Governed by the leading eigenvalue real part of $\mathbf{J}$, measuring the exponential decay rate of acute perturbations (e.g., post-stressor vagal recovery):
+\begin{equation}
+\lambda_{\max} = \operatorname{Re}\left( \frac{\operatorname{tr}(\mathbf{J}) + \sqrt{\operatorname{tr}(\mathbf{J})^2 - 4\det(\mathbf{J})}}{2} \right),
+\label{eq:stability_def}
+\end{equation}
+where $\operatorname{tr}(\mathbf{J}) = \frac{W_{11}-D_1}{\tau_1} + \frac{W_{22}-D_2}{\tau_2}$ and $\det(\mathbf{J}) = \frac{(W_{11}-D_1)(W_{22}-D_2) - W_{12}W_{21}}{\tau_1 \tau_2}$.
+\item \textbf{Distance to Criticality ($\Delta_{\mathrm{crit}}$):} Determined by the balance between self-damping and cross-coupling where collective reorganization or oscillation emerges ($\lambda_{\max} = 0$):
+\begin{equation}
+\Delta_{\mathrm{crit}} \equiv \det(\mathbf{J}) = \frac{(D_1 - W_{11})(D_2 - W_{22}) - W_{12}W_{21}}{\tau_1 \tau_2}.
+\label{eq:criticality_def}
+\end{equation}
+\end{enumerate}
+Because $\Pi$ depends on the \emph{sum of squares} of coupling parameters while $\Delta_{\mathrm{crit}}$ depends on their \emph{difference of products}, plasticity and criticality vary independently across the $(\Pi, |\lambda_{\max}|)$ state plane, formalizing Berntson's doctrine of autonomic space \cite{collins2003dissertation}.
+\subsection{Why Resting Snapshots Mask Exhaustion}
+\begin{proposition}[Degeneracy of Local Stability Across Optimal Plasticity]
+Consider a symmetric mutual-inhibition autonomic network with $\tau_1 = \tau_2 = 1$, $D_1 = D_2 = D$, $W_{11} = W_{22} = 0$, and $W_{12} = W_{21} = -w < 0$. Its leading stability eigenvalue is $\lambda_{\max} = -D + w$ (criticality at $w = D$, $\Pi^* = (2D)^{-1}$), while its plasticity is $\Pi = [2(D^2 + w^2)]^{-1/2}$. Consequently, distinct parameter pairs $(D, w)$ and $(D', w')$ satisfying $D' - w' = D - w > 0$ yield identical local perturbation decay $\lambda_{\max}$ while differing arbitrarily in plasticity $\Pi$.
+\end{proposition}
+\begin{proof}
+For the symmetric Jacobian $\mathbf{J} = \begin{pmatrix} -D & -w \ -w & -D \end{pmatrix}$, the eigenvalues are $\lambda_{1,2} = -D \pm w$, so $\lambda_{\max} = -D + w$. Setting $D = 1.0, w = 0.8$ (State A: healthy active regulation) gives $\lambda_{\max} = -0.2$ and $\Pi_A = [2(1.0^2 + 0.8^2)]^{-1/2} \approx 0.55$. Setting $D' = 5.0, w' = 4.8$ (State B: chronically constrained regulation under restricted $\mathcal{U}(e_t)$) gives $\lambda_{\max} = -5.0 + 4.8 = -0.2$, whereas $\Pi_B = [2(5.0^2 + 4.8^2)]^{-1/2} \approx 0.10$. Thus $\lambda_{\max}$ is invariant while $\Pi_B / \Pi_A < 0.19$.
+\end{proof}
+Figure~\ref{fig:autonomic_sim} confirms Proposition~3 via Euler--Maruyama stochastic integration of Eq.~\eqref{eq:autonomic_network} ($\sigma_1 = \sigma_2 = 0.15$, $\Delta t = 0.01$) subjected to an acute environmental demand pulse ($h_1 = -1.5, h_2 = +1.5$ for $t \in [15, 22]$). Although State~A and State~B lie on the exact same horizontal iso-stability line ($|\lambda_{\max}| = 0.20$, Panel~a), State~B exhibits a $>41%$ contraction in full-epoch vagal standard deviation ($\sigma_{z_1} = 0.33$ vs.\ $0.56$) and a severely blunted adaptive excursion during the stressor pulse (Panels~b--c). This explains why static resting heart rate or single-perturbation recovery rates fail to separate healthy stability from ``silent exhaustion'': high configurational barriers trap State~B in a rigid regime, reproducing the contracted epoch-to-epoch $\log\mathrm{HFP}$ variance observed empirically in exhausted workers \cite{collins2010reduced}.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{autonomic_network_simulation.pdf}
+\caption{Stochastic simulation of the coupled vagal--sympathetic network (Eq.~\ref{eq:autonomic_network}). \textbf{(a)} Two-dimensional $(\Pi, |\lambda_{\max}|)$ state plane demonstrating that State~A ($D=1.0, w=0.8$, green) and State~B ($D=5.0, w=4.8$, red) share identical local stability ($|\lambda_{\max}| = 0.20$) across the iso-stability line while differing more than five-fold in plasticity ($\Pi = 0.55$ vs.\ $0.10$). \textbf{(b--c)} Matched-noise trajectories under an acute environmental demand pulse ($t \in [15, 22]$), showing blunted dynamic range and contracted vagal variability ($\sigma_{z_1}$) in the low-plasticity exhausted state.}
+\label{fig:autonomic_sim}
+\end{figure}
+\subsection{Protected Recovery, Stability-Support, and Hysteresis}
+Karasek's Principles 5 and 6 state that higher control levels must periodically decouple from external environmental demands (e.g., sleep and REM cycles) to restore depleted gradients \cite{karasek2008low}. Within the multilevel JCQ~2.0 / ADC architecture \cite{karasek2025multilevel, formazin2025structure}, organizational \emph{Stability-Support} and mid-level \emph{Platforms of Dynamic Stability} buffer task-level workers from environmental volatility—operationally preserving $r_t$ and preventing $\mathcal{U}(e_t)$ from collapsing. In Eq.~\eqref{eq:slow_ode}, setting $r_t = 1$ removes external action constraints ($\mathcal{U}(e_t) \to \mathcal{U}{\mathrm{free}}$), allowing $c_t$ to replenish ($dc_t/dt > 0$) and guiding the network back toward $\Pi^*$ under zero contextual bias ($h_i = 0$) \cite{branchi2026plasticity}. Because coupled nonlinear networks exhibit direction-dependent transition thresholds (\emph{hysteresis}) \cite{aoi2011hysteresis}, prolonged suppression of recovery drives $c_t$ across a bifurcation into the low-$\Pi$ attractor (State B). Once trapped, merely restoring normal external demands ($d_t \to d{\mathrm{baseline}}$) does not restore adaptive capacity until $c_t$ exceeds a higher recovery threshold.
+% ==============================================================================
+\section{Operational Hypotheses, Minimal Model, and Falsification Criteria}
+% ==============================================================================
+\subsection{Minimal 4-State Bipartite Model and Numerical Results}
+\label{sec:minimal_model}
+To verify Propositions~1--3 and Hypothesis~4 computationally, we implement a minimal four-state bipartite Markov network $(x, y) \in {0,1} \times {0,1}$ (cf.\ \cite{horowitz2014thermodynamics}, Fig.~1), where $x \in {0,1}$ denotes Controller regulatory mode (baseline vagal vs.\ active compensatory) and $y \in {0,1}$ denotes Plant load state (homeostatic vs.\ perturbed). Defining effective feedback gain $g_{\mathrm{fb}}(c_t, \mathcal{U}) = \kappa,\mathcal{U},c_t / (0.3 + c_t)$ with $\kappa = 2.5$, $k_Y = 1.0$, and $k_X = 4.0$, the bipartite transition rates are:
+\begin{align}
+w_{0}^{1,0} &= k_Y e^{0.6 d}, & w_{0}^{0,1} &= k_Y e^{-0.2 d}, & w_{1}^{1,0} &= k_Y e^{0.6 d - g_{\mathrm{fb}}}, & w_{1}^{0,1} &= k_Y e^{-0.2 d + g_{\mathrm{fb}}}, \label{eq:plant_rates} \
+w_{1,0}^{0} &= k_X \mathcal{U} e^{-1.2}, & w_{0,1}^{0} &= k_X \mathcal{U} e^{+1.2}, & w_{1,0}^{1} &= k_X \mathcal{U} e^{+1.2}, & w_{0,1}^{1} &= k_X \mathcal{U} e^{-1.2}. \label{eq:ctrl_rates}
+\end{align}
+Solving $\mathbf{W}\mathbf{p} = \mathbf{0}$ yields exact stationary distributions $p(x,y)$ and cycle currents $\mathcal{J}(\mathcal{C})$. Coupling this fast stationary dissipation to the slow adaptive reserve equation $\dot{c}_t = \epsilon\big[\alpha r_t (1 - c_t)\frac{c_t^2}{0.12 + c_t^2} + \delta_0 - \beta \dot{\mathcal{S}}_i^X (1 + 0.6 d_t)\big]$ produces the phase behavior shown in Figure~\ref{fig:bipartite_sim}:
+\begin{itemize}
+\item \textbf{Coordination Dissipation & Efficiency (Panels a--b):} High environmental demand $d$ combined with restricted decision latitude $\mathcal{U}$ forces a steep rise in irreversible Controller entropy production $\dot{\mathcal{S}}_i^X$ and a sharp drop in informational efficiency $\varepsilon^X = \dot{\mathcal{I}} / \dot{\mathcal{S}}_r^X$, directly confirming Proposition~1.
+\item \textbf{Recovery Hysteresis (Panel c):} Sweeping demand $d$ upward ($0.2 \to 3.2$) and back downward ($3.2 \to 0.2$) under high decision latitude ($\mathcal{U} = 1.0$) produces smooth, reversible recovery of slow adaptive reserve $c_t$. Under restricted decision latitude ($\mathcal{U} = 0.25$), however, rising demand pushes $c_t$ across a fold threshold into a depleted state that remains trapped even after demand returns to baseline.
+\end{itemize}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{bipartite_markov_simulation.pdf}
+\caption{Numerical solution of the minimal four-state bipartite Controller--Plant Markov model (Eqs.~\ref{eq:plant_rates}--\ref{eq:ctrl_rates}). \textbf{(a)} Steady-state Controller irreversible entropy production $\dot{\mathcal{S}}_i^X$ across demand $d$ and decision latitude $\mathcal{U}$. \textbf{(b)} Informational efficiency $\varepsilon^X = \dot{\mathcal{I}} / \dot{\mathcal{S}}_r^X$, illustrating efficiency collapse in the high-demand, low-control quadrant. \textbf{(c)} Forward (exposure) and backward (recovery) demand sweeps of slow adaptive reserve $c_t$, demonstrating reversible recovery under high control ($\mathcal{U}=1.0$, green) versus persistent hysteresis trapping under low control ($\mathcal{U}=0.25$, red).}
+\label{fig:bipartite_sim}
+\end{figure}
+\subsection{Five Falsifiable Empirical Hypotheses}
+\begin{hypothesis}[Constraint Effect]
+At matched external disturbance $d_t$ and task performance, restricting feasible action strategies $\mathcal{U}(e_t)$ reduces reachable future-state diversity (empowerment, $\Pi$, and $N_{\mathrm{eff}}$).
+\end{hypothesis}
+\begin{hypothesis}[Coordination Burden]
+Restricting $\mathcal{U}(e_t)$ increases informational control effort ($\dot{\mathcal{S}}_r^X$) and reduces informational efficiency $\varepsilon^X$ for equivalent motor or physiological output.
+\end{hypothesis}
+\begin{hypothesis}[Multiscale Regulatory Organization]
+Observed narrowing of physiological variability (e.g., reduced $\log\mathrm{HFP}$ variance or multifractal spectrum width) separates into active task stabilization versus maladaptive rigidity only when tested against phase-randomized surrogate nulls \cite{mangalam2026constrained} and cross-scale coupling estimators.
+\end{hypothesis}
+\begin{hypothesis}[Hysteresis vs.\ Slow Linear Relaxation]
+Following identical acute perturbations, physiological recovery trajectories differ as a function of prior chronic low-control exposure, exhibiting state-dependent hysteresis rather than simple single-exponential relaxation.
+\end{hypothesis}
+\begin{hypothesis}[Active Work / Adaptive Growth]
+High external demand paired with broad decision latitude $\mathcal{U}(e_t)$ and adequate recovery $r_t$ expands slow adaptive reserve $c_t$ and restores optimal plasticity $\Pi^*$, demonstrated empirically by improved regulatory transfer to a novel, unpracticed perturbation rather than mere habituation to the trained task.
+\end{hypothesis}
+\begin{remark}[Falsification Rule]
+Any proposed thermodynamic or information-theoretic mechanism derived from this framework shall be retained only if (i) its preregistered predictions outperform a simpler linear-relaxation or autonomic-balance null model on held-out perturbations, and (ii) estimator invariance is verified against artifact and nonstationarity benchmarks \cite{xiong2017entropy}.
+\end{remark}
+% ==============================================================================
+\section{Conclusion}
+% ==============================================================================
+Formalizing Stress-Disequilibrium Theory through bipartite stochastic thermodynamics, the Thermodynamic Uncertainty Relation, and decoupled plasticity--stability--criticality geometry resolves the conceptual ambiguities of Karasek's \cite{karasek2008low, karasek2025multilevel} original thermodynamic metaphors while preserving its core insight: external social and environmental constraints directly govern internal physiological ordering capacity. By demonstrating numerically how action constraints inflate coordination dissipation, collapse effective state counts ($N_{\mathrm{eff}}$), mask exhaustion behind degenerate local stability ($\lambda_{\max}$), and induce recovery hysteresis, this framework establishes a falsifiable experimental program for occupational and motor physiology as well as a mechanistic basis for instantiating patient-specific causal models in clinical practice.
+% ==============================================================================
+\section*{Acknowledgments}
+I am deeply indebted to my doctoral advisor and early-career collaborator, Robert A.~Karasek, PhD, for introducing me to these foundational questions during my ScD training at the University of Massachusetts Lowell and for laying down the intellectual challenge that if Ilya Prigogine's non-equilibrium thermodynamics could be rigorously understood, Stress-Disequilibrium Theory could be formally advanced. That gauntlet inspired me to remain a perpetual student of mathematics, statistical physics, biochemistry and quantitative physiology across my career, ultimately making the formalization presented here possible. Any errors, limitations, or remaining formal gaps are entirely my own.
+% ==============================================================================
+\begin{thebibliography}{99}
+\bibitem{karasek1990healthy}
+R.~A. Karasek and T.~Theorell.
+\newblock {\em Healthy Work}. \newblock Basic Books, 1990.
+\bibitem{collins2003dissertation}
+S.~M. Collins.
+\newblock {\em Job Strain Mechanisms}. \newblock ScD thesis, UMass Lowell, 2003.
+\bibitem{collins2005autonomic}
+S.~M. Collins et~al.
+\newblock Job strain and autonomic indices.
+\newblock {\em Am. J. Ind. Med.}, 48(3):182--193, 2005.
+\bibitem{collins2010reduced}
+S.~M. Collins and R.~Karasek.
+\newblock Reduced vagal variance.
+\newblock {\em Int. J. Occup. Med. Environ. Health}, 23(3):267--278, 2010.
+\bibitem{karasek2008low} R.~Karasek. \newblock Low social control and deregulation. \newblock {\em Scand. J. Work Environ. Health}, Suppl(6):117--135, 2008.
+\bibitem{karasek2025multilevel} R.~Karasek et~al. \newblock Multi-level JCQ 2.0 and ADC theory. \newblock {\em Preprints}, 202507.1172, 2025.
+\bibitem{formazin2025structure} M.~Formazin et~al. \newblock Structure underlying JCQ 2.0. \newblock {\em Int. J. Environ. Res. Public Health}, 22(9):1403, 2025.
+\bibitem{prigogine1978time} I.~Prigogine. \newblock Time, structure, and fluctuations. \newblock {\em Science}, 201(4358):777--785, 1978.
+\bibitem{horowitz2014thermodynamics}
+J.~M. Horowitz and M.~Esposito.
+\newblock Continuous information flow.
+\newblock {\em Phys. Rev. X}, 4(3):031015, 2014.
+\bibitem{marsland2019thermodynamic} R.~Marsland~III et~al. \newblock Thermodynamic uncertainty in oscillations. \newblock {\em J. R. Soc. Interface}, 16(154):20190098, 2019.
+\bibitem{branchi2026plasticity} I.~Branchi. \newblock Plasticity, stability, and criticality. \newblock {\em arXiv:2612.37466v2}, 2026.
+\bibitem{xiong2017entropy} W.~Xiong et~al. \newblock Entropy measures and estimators. \newblock {\em Phys. Rev. E}, 95(6):062114, 2017.
+\bibitem{prokhorov2021interbeat}
+M.~D. Prokhorov et~al.
+\newblock Interbeat interval variability.
+\newblock {\em Phys. Rev. E}, 103(4):042404, 2021.
+\bibitem{mangalam2026constrained}
+M.~Mangalam and D.~G. Kelty-Stephen.
+\newblock Constrained interactions and multifractality.
+\newblock {\em Phys. Rev. E}, 114(2):024215, 2026.
+\bibitem{aoi2011hysteresis} S.~Aoi et~al. \newblock Hysteresis in gait transitions. \newblock {\em Phys. Rev. E}, 83(6):061909, 2011.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm, bm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\tcbuselibrary{theorems, skins, breakable}
+
+% Custom Boxes for Notebook Study
+\newtcolorbox{intuitionbox}[1][]{
+  colback=blue!4!white, colframe=blue!55!black,
+  fonttitle=\bfseries, title=Physical \& Physiological Intuition,
+  breakable, #1
+}
+
+\newtcolorbox{derivationbox}[1][]{
+  colback=gray!5!white, colframe=black!70,
+  fonttitle=\bfseries, title=Step-by-Step Derivation,
+  breakable, #1
+}
+
+\newtcolorbox{notebooktask}[1][]{
+  colback=teal!5!white, colframe=teal!60!black,
+  fonttitle=\bfseries, title=Notebook Exercise (Work Out by Hand),
+  breakable, #1
+}
+
+\title{\textbf{Mathematical Workbook \& Derivation Guide:} \\ \large Reconstructing Stress-Disequilibrium Theory via Stochastic Thermodynamics and Dynamical Criticality}
+\author{Notebook Companion}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This companion document unpacks the complete mathematical architecture of \emph{Constrained Adaptive Regulation}. It is designed to be worked through by hand in a physical notebook. Section~1 provides a complete dictionary of mathematical notation, physical units, and sign conventions. Sections~2--5 walk step-by-step through the derivations of: (i) the fast--slow Controller--System--Environment state space, (ii) bipartite stochastic thermodynamics and continuous information flow, (iii) the Thermodynamic Uncertainty Relation (TUR) and effective state collapse ($N_{\mathrm{eff}}$), and (iv) the three-coordinate coupled autonomic network ($\Pi, \lambda_{\max}, \Delta_{\mathrm{crit}}$) proving local stability degeneracy across optimal plasticity. Each section concludes with a pen-and-paper derivation exercise.
+\end{abstract}
+
+% ==============================================================================
+\section{Complete Dictionary of Notation, Subscripts, and Units}
+% ==============================================================================
+
+Before writing down the differential equations, lock in the exact meaning of every symbol, index, and unit. Throughout this framework, we set Boltzmann's constant $k_B = 1$ so that thermodynamic entropy and Shannon/mutual information share the same dimensionless unit (\textbf{nats}, where $1\text{ nat} = 1/\ln 2 \approx 1.44\text{ bits}$).
+
+\subsection{Time Derivatives and Rate Conventions}
+\begin{itemize}[leftmargin=1.5em]
+    \item $d_t f(t) \equiv \frac{df}{dt}$: The exact time derivative of a state function (such as Shannon entropy $S^X$ or mutual information $I$). At a non-equilibrium steady state (NESS), all exact time derivatives vanish ($d_t p = 0$, $d_t S^X = 0$, $d_t I = 0$).
+    \item $\dot{S}_i, \dot{S}_r, \dot{I}^X$: Overdot notation denotes a \textbf{rate of flow or production} (a path functional of probability currents), \emph{not} the time derivative of a state variable. At steady state, $\dot{S}_i > 0$ and $\dot{I}^X \neq 0$ even though $d_t S = 0$ and $d_t I = 0$.
+    \item Calligraphic symbols ($\dot{\mathcal{I}}, \dot{\mathcal{S}}_i^X, \dot{\mathcal{S}}_r^X, \mathcal{J}$): Denote quantities evaluated specifically at a \textbf{time-independent non-equilibrium steady state (NESS)}.
+\end{itemize}
+\newpage
+\subsection{Master Symbol Table}
+\begin{center}
+\begin{longtable}{@{}llp{8.2cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Domain / Units} & \textbf{Physical \& Physiological Meaning} \\
+\midrule
+$X, x$ & Discrete / Continuous & \textbf{Central Controller} (CNS / central autonomic network) and its microstate $x$ (e.g., vagal-dominant vs.\ sympathetic-dominant mode). \\
+$Y, y$ & Discrete / Continuous & \textbf{Regulated Plant / System} (cardiovascular/motor effectors) and its microstate $y$ (e.g., homeostatic vs.\ loaded state). \\
+$E, e_t$ & State Space & \textbf{External Environment} (workplace organization, task structure, physical environment). \\
+$d_t$ & $\mathbb{R}_{\ge 0}$ & \textbf{External Demands / Disturbances} (workload, metabolic or cognitive perturbations driving $Y$ away from baseline). \\
+$\mathcal{U}(e_t)$ & Action Set & \textbf{Decision Latitude / Feasible Action Set}: the subset of control actions/transitions permitted to $X$ by environment $e_t$. \\
+$c_t$ & $\mathbb{R}_{>0}$ & \textbf{Slow Adaptive Capacity / Reserve}: latent phenotypic/autonomic reserve evolving on slow timescale $\epsilon \ll 1$. \\
+$r_t$ & $\{0, 1\}$ & \textbf{Protected Recovery Indicator}: $r_t = 1$ during sleep/restoration when external demands decouple; $r_t = 0$ during active exposure. \\
+\midrule
+$p(x,y)$ & $[0,1]$ & Joint probability of finding Controller in state $x$ and Plant in state $y$. Marginals: $p(x) = \sum_y p(x,y)$, $p(y) = \sum_x p(x,y)$. \\
+$W_{x,x'}^{y,y'}$ & $\text{time}^{-1}$ & Transition rate (probability per unit time) of jumping \textbf{from} $(x',y')$ \textbf{to} $(x,y)$. Note: source indices are on the right, target on the left. \\
+$J_{x,x'}^y$ & $\text{time}^{-1}$ & Net probability current in $X$ from $x' \to x$ while $Y$ is held fixed at $y$: $J_{x,x'}^y = w_{x,x'}^y p(x',y) - w_{x',x}^y p(x,y)$. \\
+$I(X;Y)$ & $\text{nats } (\ge 0)$ & Mutual information quantifying statistical correlation (shared knowledge) between Controller $X$ and Plant $Y$. \\
+$\dot{I}^X, \dot{I}^Y$ & $\text{nats} / \text{time}$ & Directional information flows: $\dot{I}^X > 0$ means $X$ is sensing/learning about $Y$; $\dot{I}^Y < 0$ means $Y$ is consuming information to do work. \\
+$\dot{S}_i^X, \dot{S}_i^Y$ & $\text{nats} / \text{time } (\ge 0)$ & Irreversible entropy production rate inside Controller $X$ and Plant $Y$, respectively. \\
+$\dot{S}_r^X, \dot{S}_r^Y$ & $\text{nats} / \text{time}$ & Entropy flow into the surrounding thermal/chemical reservoirs (metabolic dissipation cost). \\
+$\varepsilon^X$ & $[0, 1]$ & Informational efficiency of the Controller: $\varepsilon^X = \dot{\mathcal{I}} / \dot{\mathcal{S}}_r^X$. \\
+\midrule
+$\tau_n, T, D$ & $\text{time}, \text{time}^2$ & Stochastic completion time for $n$ cycles ($\tau_n$), mean single-cycle period ($T = \langle \tau_1 \rangle$), and cycle diffusivity ($D = \mathrm{Var}(\tau_n)/n$). \\
+$\mathcal{N}, N_{\mathrm{eff}}$ & Dimensionless & Number of coherent regulatory cycles before desynchronization ($\mathcal{N} = T^2/D$) and its high-dissipation ceiling ($N_{\mathrm{eff}}$). \\
+$\Delta S, \Delta S_c$ & $\text{nats}$ & Entropy produced per cycle ($\Delta S = \dot{S}T$) and critical threshold ($\Delta S_c$) below which oscillations collapse. \\
+\midrule
+$\mathbf{z}(t)$ & $\mathbb{R}^2$ & Continuous deviations of vagal ($z_1$) and sympathetic ($z_2$) regulatory tone around baseline. \\
+$D_i, W_{ij}$ & $\text{time}^{-1}$ & Intrinsic self-damping ($D_i > 0$) and cross-coupling matrix ($W_{ij}$) of the autonomic network; $\mathbf{J}$ is the linearized Jacobian. \\
+$\Pi, \Pi^*$ & $\text{time}$ & \textbf{Plasticity}: inverse Frobenius norm of $(D_i, W_{ij})$ measuring configurational freedom; $\Pi^*$ is optimal plasticity. \\
+$\lambda_{\max}$ & $\text{time}^{-1}$ & \textbf{Dynamical Stability}: leading eigenvalue real part of $\mathbf{J}$ ($\lambda_{\max} < 0$ means stable; $|\lambda_{\max}|$ is perturbation decay rate). \\
+$\Delta_{\mathrm{crit}}$ & $\text{time}^{-2}$ & \textbf{Distance to Criticality}: determinant $\det(\mathbf{J})$ measuring distance from a static bifurcation ($\Delta_{\mathrm{crit}} = 0$). \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+
+
+% ==============================================================================
+\section{Core Argument 1: The Fast--Slow Controller--System--Environment Triad}
+% ==============================================================================
+
+\subsection{The Central Conceptual Shift}
+Karasek's 2008 model describes a nested three-part system: the \textbf{Environment} ($E$) imposes demands and rules on the organism; the \textbf{Controller} ($X$, the CNS) orchestrates the \textbf{System} ($Y$, physiological organs) to meet those demands. 
+
+Why did classical stress models (Selye's General Adaptation Syndrome, McEwen's Allostatic Load) miss the specific role of \emph{low job control}? Because they only modeled the \textbf{magnitude of external demands ($d_t$)} on a single timescale. To capture Karasek's insight, we must separate:
+\begin{enumerate}
+    \item \textbf{Fast regulatory dynamics ($x_t$):} Beat-to-beat and minute-to-minute adjustments of heart rate, vascular tone, and motor output.
+    \item \textbf{Slow adaptive capacity ($c_t$):} Multi-hour to multi-month changes in vagal reserve, synaptic/phenotypic plasticity, and autonomic coordination capacity.
+    \item \textbf{Action constraints ($\mathcal{U}(e_t)$):} Decision latitude is \emph{not} a force or an energy source; it is a \textbf{topological restriction on the set of allowable control actions} $u_t \in \mathcal{U}(e_t)$.
+\end{enumerate}
+
+\subsection{The Governing Equations}
+\begin{align}
+    dx_t &= f(x_t, u_t, e_t, c_t)\,dt + G(x_t)\,dW_t, \qquad u_t \in \mathcal{U}(e_t), \\
+    \frac{dc_t}{dt} &= \epsilon \, g\big(c_t, d_t, \mathcal{U}(e_t), r_t\big), \qquad 0 < \epsilon \ll 1.
+\end{align}
+
+\begin{intuitionbox}
+Think of $x_t$ as a tightrope walker's body sway and $u_t$ as the pole adjustments they can make. High demand $d_t$ is a strong gust of wind. Low decision latitude $\mathcal{U}(e_t)$ is tying one of the walker's hands behind their back. Even if the wind ($d_t$) is moderate, tying a hand ($\mathcal{U}(e_t)$ restricted) forces the walker to burn far more metabolic energy ($dc_t/dt < 0$) to stay upright, eventually exhausting their reserve $c_t$.
+\end{intuitionbox}
+
+\begin{notebooktask}
+Draw the nested Controller--System--Environment diagram in your notebook. Label the four flows:
+\begin{itemize}
+    \item \textbf{Flow 1:} Free energy / nutrients entering Plant $Y$ from Environment $E$.
+Use code with caution.
+
+\item \textbf{Flow 2:} Ordered external work / heat exported from Plant $Y$ to Environment $E$.
+\item \textbf{Flow 3 ($\dot{I}^Y < 0$):} Control commands sent from Controller $X$ to constrain Plant $Y$.
+\item \textbf{Flow 4 ($\dot{I}^X > 0$):} Sensory feedback flowing from Plant $Y$ to update Controller $X$.
+\end{itemize}
+Write one sentence explaining how restricting $\mathcal{U}(e_t)$ directly alters Flow 3 without changing Flow 1.
+\end{notebooktask}
+% ==============================================================================
+\section{Core Argument 2: Bipartite Information Thermodynamics}
+% ==============================================================================
+\subsection{Why Bipartite Dynamics?}
+In Horowitz \& Esposito (2014), two interacting stochastic systems $X$ (Controller) and $Y$ (Plant) form a \textbf{bipartite network} if they influence each other's transition rates, but \emph{never jump at the exact same instant}. That is, in an infinitesimal time $dt$, either $X$ changes state ($x' \to x$ at fixed $y$) or $Y$ changes state ($y' \to y$ at fixed $x$).
+Because there are no diagonal jumps $(x',y') \to (x,y)$, the master equation splits cleanly into an $X$-current and a $Y$-current:
+\begin{equation}
+d_t p(x,y) = \sum_{x'} J_{x,x'}^y + \sum_{y'} J_x^{y,y'},
+\end{equation}
+where:
+\begin{equation}
+J_{x,x'}^y = w_{x,x'}^y p(x',y) - w_{x',x}^y p(x,y), \qquad J_x^{y,y'} = w_x^{y,y'} p(x,y') - w_x^{y',y} p(x,y).
+\end{equation}
+\subsection{Deriving the Subsystem Second Laws}
+\begin{derivationbox}
+\textbf{Goal:} Show how mutual information flow $\dot{I}^X$ enters the Controller's entropy balance.
+\textbf{Step 1 (Total Mutual Information):} By definition, mutual information between $X$ and $Y$ is
+\(I(X;Y)=\sum _{x,y}p(x,y)\ln \frac{p(x,y)}{p(x)p(y)}\ge 0.\)
+Differentiating with respect to time using $d_t p(x,y) = \sum_{x'} J_{x,x'}^y + \sum_{y'} J_x^{y,y'}$ and probability conservation ($\sum_{x,y} d_t p(x,y) = 0$) splits $d_t I$ into two directional flows:
+\(d_{t}I(X;Y)=\dot {I}^{X}+\dot {I}^{Y},\)
+where
+\(\dot {I}^{X}=\sum _{x\ge x^{\prime };\,y}J_{x,x^{\prime }}^{y}\ln \frac{p(y\mid x)}{p(y\mid x^{\prime })},\qquad \dot {I}^{Y}=\sum _{x;\,y\ge y^{\prime }}J_{x}^{y,y^{\prime }}\ln \frac{p(x\mid y)}{p(x\mid y^{\prime })}.\)
+\textbf{Step 2 (Local Detailed Balance):} When $X$ jumps from $x' \to x$ (at fixed $y$), the ratio of forward to reverse transition rates equals the entropy change $\Delta s_{r,x,x'}^y$ in the Controller's metabolic reservoir:
+\(\ln \frac{w_{x,x^{\prime }}^{y}}{w_{x^{\prime },x}^{y}}=\Delta s_{r,x,x^{\prime }}^{y}\implies \dot {S}_{r}^{X}=\sum _{x\ge x^{\prime };\,y}J_{x,x^{\prime }}^{y}\ln \frac{w_{x,x^{\prime }}^{y}}{w_{x^{\prime },x}^{y}}.\)
+\textbf{Step 3 (Controller Entropy Production $\dot{S}_i^X$):} Consider the non-negative KL-divergence form of entropy production along $X$-jumps only:
+\(\dot {S}_{i}^{X}\equiv \sum _{x\ge x^{\prime };\,y}J_{x,x^{\prime }}^{y}\ln \frac{w_{x,x^{\prime }}^{y}p(x^{\prime },y)}{w_{x^{\prime },x}^{y}p(x,y)}\ge 0.\)
+(Note: $(a - b)\ln(a/b) \ge 0$ for all $a,b > 0$, so every term in this sum is non-negative!)
+\textbf{Step 4 (Algebraic Expansion):} Factor the logarithm using $p(x,y) = p(y \mid x)p(x)$:
+\(\ln \frac{w_{x,x^{\prime }}^{y}p(x^{\prime },y)}{w_{x^{\prime },x}^{y}p(x,y)}=\underbrace{\ln \frac{w_{x,x^{\prime }}^{y}}{w_{x^{\prime },x}^{y}}}_{\text{Reservoir\ }\dot {S}_{r}^{X}}+\underbrace{\ln \frac{p(x^{\prime })}{p(x)}}_{\text{Marginal\ }d_{t}S^{X}}-\underbrace{\ln \frac{p(y\mid x)}{p(y\mid x^{\prime })}}_{\text{Info\ Flow\ }\dot {I}^{X}}.\)
+Summing over $J_{x,x'}^y$ gives the exact \textbf{Controller Second Law}:
+\(\dot {S}_{i}^{X}=d_{t}S^{X}+\dot {S}_{r}^{X}-\dot {I}^{X}\ge 0.\)
+\end{derivationbox}
+\subsection{Steady-State Coordination Burden (Proposition 1)}
+At a non-equilibrium steady state, $d_t S^X = 0$ and $d_t I = 0 \implies \dot{I}^X = -\dot{I}^Y \equiv \dot{\mathcal{I}}$. Thus:
+\begin{equation}
+\dot{\mathcal{S}}_i^X = \dot{\mathcal{S}}_r^X - \dot{\mathcal{I}} \ge 0 \implies \dot{\mathcal{S}}_r^X \ge \dot{\mathcal{I}}, \qquad \varepsilon^X \equiv \frac{\dot{\mathcal{I}}}{\dot{\mathcal{S}}_r^X} \le 1.
+\end{equation}
+\textbf{What this proves:} Merely sensing and regulating the Plant at information rate $\dot{\mathcal{I}}$ requires the Controller to burn at least $\dot{\mathcal{I}}$ nats/sec of metabolic free energy. When environmental rules $\mathcal{U}(e_t)$ block low-cost global feedback cycles $\mathcal{C}$, the Controller must maintain $\dot{\mathcal{I}}$ through high-dissipation local cycles $\mathcal{C}_X$, inflating $\dot{\mathcal{S}}_i^X$ and crashing informational efficiency $\varepsilon^X$.
+\begin{notebooktask}
+Write out Step 4 of the derivation above in your notebook without looking at the page. Verify that when $\dot{I}^X = 0$ (no coupling between Controller and Plant), the equation reduces to the standard Second Law for an isolated open system: $\dot{S}_i^X = d_t S^X + \dot{S}_r^X \ge 0$.
+\end{notebooktask}
+% ==============================================================================
+\section{Core Argument 3: Oscillatory Precision \& The Thermodynamic Uncertainty Relation (TUR)}
+% ==============================================================================
+\subsection{Measuring Regulatory Precision}
+Biological regulation is rhythmic (heartbeats, respiratory sinus arrhythmia, baroreflex waves, gait cycles). Because physiological reactions are noisy, the time $\tau_n$ to complete $n$ regulatory cycles fluctuates. For large $n$, the mean completion time is $\langle \tau_n \rangle = n T$ (where $T$ is the mean single-cycle period) and the variance grows linearly:
+\begin{equation}
+\mathrm{Var}(\tau_n) = D n,
+\end{equation}
+where $D$ is the cycle-time diffusivity (units of $\text{time}^2$). When the standard deviation $\sqrt{\mathrm{Var}(\tau_n)} = \sqrt{D n}$ grows as large as one full period $T$, phase coherence is lost. Setting $\sqrt{D \mathcal{N}} = T$ defines the \textbf{number of coherent cycles $\mathcal{N}$}:
+\begin{equation}
+\mathcal{N} \equiv \frac{T^2}{D}.
+\end{equation}
+\subsection{The TUR Bound and Effective State Collapse ($N_{\mathrm{eff}}$)}
+Marsland, Cui, \& Horowitz (2019) show that for any Markovian biological oscillator, $\mathcal{N}$ is universally bounded by half the entropy produced per cycle $\Delta S \equiv \dot{S} T$:
+\begin{equation}
+\mathcal{N} \le \frac{\Delta S}{2}, \qquad N_{\mathrm{eff}} \equiv \lim_{\Delta S \to \infty} \mathcal{N}.
+\end{equation}
+For a system of $M$ coupled subunits each having $N$ internal states, the maximum possible ceiling is $N_{\mathrm{eff}} = N M$, achieved \emph{only} when all states are accessible and transition rates are uniform.
+\begin{intuitionbox}
+\textbf{Translating Karasek's Ordering Capacity'' into Physics:} \\ In Karasek (2008), a healthy organism has high ordering capacity'' (many accessible states). In our formalism, this is $N_{\mathrm{eff}} \approx N M$. When low decision latitude $\mathcal{U}(e_t)$ bottlenecks the Controller's switching rates, transition rates become highly non-uniform and states are pruned, collapsing $N_{\mathrm{eff}} \to 1$. Meanwhile, high job demand drives $\Delta S \to \infty$. The worker ends up in the regime $\Delta S \gg 2 N_{\mathrm{eff}}$: burning massive sympathetic/metabolic energy ($\Delta S$) while achieving terrible regulatory precision ($\mathcal{N} \ll \Delta S / 2$).
+\end{intuitionbox}
+\begin{notebooktask}
+Suppose a 4-state unicyclic regulatory loop ($N=4$) has uniform forward transition rates $k^+ = k$ and negligible reverse rates ($\Delta S \to \infty$). Because each step is an exponential waiting time with mean $1/k$ and variance $1/k^2$:
+\begin{enumerate}
+\item Compute the total cycle period $T$ (sum of 4 steps).
+\item Compute the single-cycle variance $D$ (sum of 4 independent variances).
+\item Compute $\mathcal{N} = T^2 / D$ and verify that $\mathcal{N} = 4 = N_{\mathrm{eff}}$.
+\item Now bottleneck 1 of the 4 steps so its rate is $k_1 = 0.01 k$ while the other 3 remain $k$. Recalculate $T$, $D$, and $\mathcal{N}$ to see $N_{\mathrm{eff}}$ collapse toward $1$!
+\end{enumerate}
+\end{notebooktask}
+% ==============================================================================
+\section{Core Argument 4: The $(\Pi, \lambda_{\max}, \Delta_{\mathrm{crit}})$ Autonomic State Space}
+% ==============================================================================
+\subsection{The Two-Branch Coupled Autonomic Network}
+To connect information thermodynamics to observable heart rate variability (HRV) and Berntson's autonomic space, we model vagal ($z_1$) and sympathetic ($z_2$) regulatory deviations around baseline:
+\begin{equation}
+\tau_i \frac{dz_i}{dt} = -D_i z_i + \sum_{j=1}^{2} W_{ij}(c_t, \mathcal{U}),\tanh(z_j) + h_i(d_t) + \sigma_i \xi_i(t), \qquad i \in {1,2}.
+\end{equation}
+\subsection{Deriving the Three Coordinates and Proving Degeneracy (Proposition 3)}
+\begin{derivationbox}
+\textbf{Goal:} Compute $(\Pi, \lambda_{\max}, \Delta_{\mathrm{crit}})$ for a symmetric mutual-inhibition autonomic network ($\tau_1 = \tau_2 = 1$, $D_1 = D_2 = D > 0$, $W_{11} = W_{22} = 0$, $W_{12} = W_{21} = -w < 0$).
+\textbf{Step 1 (Linearization):} Since $\frac{d}{dz}\tanh(z)\big|_{z=0} = 1$, the Jacobian matrix at $\mathbf{z}^* = \mathbf{0}$ (with $h_i = 0$) is:
+\(\mathbf{J}=\left(\begin{matrix}-D&-w\\ -w&-D\end{matrix}\right).\)
+\textbf{Step 2 (Eigenvalues \& Dynamical Stability $\lambda_{\max}$):} Solve $\det(\mathbf{J} - \lambda \mathbf{I}) = 0$:
+\((-D-\lambda )^{2}-(-w)^{2}=0\implies (-D-\lambda )^{2}=w^{2}\implies \lambda _{1,2}=-D\pm w.\)
+Since $w > 0$, the leading (least negative) eigenvalue is:
+\(\lambda _{\max }=-D+w.\)
+For stability ($\lambda_{\max} < 0$), we require $w < D$. Perturbations decay at rate $|\lambda_{\max}| = D - w$.
+\textbf{Step 3 (Criticality $\Delta_{\mathrm{crit}}$):} The determinant of $\mathbf{J}$ is:
+\(\Delta _{\mathrm{crit}}\equiv \det (\mathbf{J})=(-D)(-D)-(-w)(-w)=D^{2}-w^{2}=(D-w)(D+w).\)
+Criticality ($\Delta_{\mathrm{crit}} = 0$, $\lambda_{\max} = 0$) occurs when $w = D$.
+\textbf{Step 4 (Plasticity $\Pi$):} Using Branchi's definition (inverse Frobenius norm of all self- and cross-couplings):
+\(\Pi \equiv \left(D_{1}^{2}+D_{2}^{2}+W_{12}^{2}+W_{21}^{2}\right)^{-1/2}=\frac{1}{\sqrt{2(D^{2}+w^{2})}}.\)
+At criticality ($w = D$), optimal plasticity is $\Pi^* = \frac{1}{\sqrt{4D^2}} = \frac{1}{2D}$.
+\textbf{Step 5 (Proof of Local Stability Degeneracy):}
+Compare two individuals:
+\begin{itemize}
+\item \textbf{State A (Healthy Active Worker):} $D = 1.0, ; w = 0.8$.
+\(\lambda _{\max ,A}=-1.0+0.8=-0.20,\qquad \Pi _{A}=\frac{1}{\sqrt{2(1.0^{2}+0.8^{2})}}=\frac{1}{\sqrt{3.28}}\approx 0.552.\)
+\item \textbf{State B (Chronically Constrained / Exhausted Worker):} $D' = 5.0, ; w' = 4.8$.
+\(\lambda _{\max ,B}=-5.0+4.8=-0.20,\qquad \Pi _{B}=\frac{1}{\sqrt{2(5.0^{2}+4.8^{2})}}=\frac{1}{\sqrt{96.08}}\approx 0.102.\)
+\end{itemize}
+Both workers exhibit the \textbf{exact same local perturbation recovery rate} ($|\lambda_{\max}| = 0.20$), yet State B has suffered an \textbf{81.5\% collapse in plasticity} ($\Pi_B / \Pi_A = 0.185$).
+\end{derivationbox}
+\subsection{Why This Unlocks Your 2010 Empirical Findings}
+In your 2010 paper with Karasek, standard resting means didn't separate the exhausted subgroup cleanly—only epoch-to-epoch variance of $\log\mathrm{HFP}$ and upper-tail occupancy revealed their loss of control capacity. Proposition~3 gives the exact mathematical reason:
+\begin{itemize}
+\item Single-perturbation recovery measures $\lambda_{\max}$, which is degenerate across $\Pi^*$.
+\item State B sits in a steep potential well ($D'=5.0, w'=4.8$) with high barriers separating alternative autonomic modes. Under continuous environmental noise $\sigma \xi(t)$, State B cannot explore the state space, collapsing its variance $\sigma_{z_1}^2$ while keeping its local linear slope $\lambda_{\max}$ unchanged.
+\end{itemize}
+\begin{notebooktask}
+Work through Steps 1--5 of the Jacobian derivation in your notebook. Then test a third case—\textbf{State C (Incoherent / Over-Plastic Regime)} where $D = 0.3, w = 0.1$:
+\begin{enumerate}
+\item Calculate $\lambda_{\max, C}$ and $\Pi_C$.
+\item Compare State C ($\Pi_C > \Pi^*$) to State B ($\Pi_B < \Pi^*$). Both have $|\lambda_{\max}| = 0.20$, yet one is trapped by rigidity and the other is destabilized by lack of damping!
+\end{enumerate}
+\end{notebooktask}
+\end{document}
